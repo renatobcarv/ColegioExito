@@ -42,25 +42,34 @@ npm run build
 npm run test:e2e          # Playwright: recria o banco, sobe "next start" e percorre o fluxo crítico
 ```
 
-## Implantar (quando autorizado — ver P1 em DECISIONS.md)
+## Implantar em `klasso.colegioexito.com.br` (mesmo projeto Supabase do site)
 
-1. **Supabase** (recomendado: projeto próprio do Klasso). No SQL Editor, rode em ordem `db/migrations/0001…`, `0002…`, `0003…`. **Não rode** `db/local/` nem o seed em produção.
-2. Crie os usuários em **Authentication → Users** e vincule cada um em `klasso.members` (unidade, nome, papel). Exemplo no fim desta página.
-3. **Vercel**: novo projeto apontando para este repositório com **Root Directory = `apps/klasso`**. Variáveis:
-   - `KLASSO_DATABASE_URL` = string do **pooler em modo transação** (porta 6543) do Supabase (só servidor);
-   - `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`;
-   - `KLASSO_AUTH_MODE=supabase`;
-   - `KLASSO_ASAAS_WEBHOOK_TOKEN` (sandbox primeiro).
-4. Domínio próprio (ex.: `klasso.colegioexito.com.br`) em Settings → Domains.
-5. Asaas **sandbox**: webhook para `https://<domínio>/api/webhooks/asaas` com o mesmo token; cobranças com `externalReference` = id da matrícula.
+Decisão: subdomínio `klasso.colegioexito.com.br` e **o mesmo projeto Supabase** do site (schema `klasso` separado). Como o projeto também guarda o cofre de senhas e os cadastros do site, o app conecta com o usuário **`klasso_app`** (migration 0004), que só enxerga o Klasso pelas regras de acesso, e **nunca** com `postgres`.
 
-```sql
--- vincular uma pessoa (o user_id é o UUID do usuário criado em Authentication)
-insert into klasso.organizations (nome, slug) values ('TEC Mais', 'tec-mais') returning id;
-insert into klasso.branches (organization_id, nome, cidade, uf) values ('<org>', 'TEC Mais Valparaíso de Goiás', 'Valparaíso de Goiás', 'GO') returning id;
-insert into klasso.members (organization_id, branch_id, user_id, nome, email, papel)
-values ('<org>', '<unidade>', '<user_id>', 'Nome da pessoa', 'email@dominio', 'matriculador');
-```
+### 1. Banco (Supabase → SQL Editor)
+1. Rode, nesta ordem, o conteúdo de `db/migrations/0001_klasso_base.sql`, `0002_klasso_operacoes.sql`, `0003_klasso_agregados.sql` e `0004_klasso_papel_app.sql`. Não rode `db/local/` nem `db/seed/` em produção.
+2. Defina a senha do usuário do app (gere uma forte e não a guarde no Git):
+   ```sql
+   alter role klasso_app with password '<senha forte>';
+   ```
+3. **Não** adicione o schema `klasso` em Settings → API → Exposed schemas. O app fala com o banco direto pelo servidor; a API pública não precisa enxergar o Klasso.
+
+### 2. Unidade e equipe
+Crie cada pessoa em **Authentication → Users → Add user** (com "Auto Confirm User") e depois rode `db/setup/unidade-tec-mais.sql` trocando os e-mails e papéis.
+
+### 3. Vercel
+1. **Add New → Project →** importe `renatobcarv/ColegioExito`.
+2. **Root Directory:** `apps/klasso` (Framework: Next.js).
+3. **Environment Variables** (Production):
+   - `KLASSO_DATABASE_URL` = `postgres://klasso_app.<project-ref>:<senha>@<host-do-pooler>:6543/postgres` (Supabase → Connect → Transaction pooler, trocando o usuário `postgres.<ref>` por `klasso_app.<ref>`);
+   - `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (as mesmas do site);
+   - `KLASSO_AUTH_MODE` = `supabase`;
+   - `KLASSO_ASAAS_WEBHOOK_TOKEN` (quando ativar o sandbox do Asaas).
+4. **Deploy**. Depois, em **Settings → Domains**, adicione `klasso.colegioexito.com.br`. Se o DNS do domínio não estiver na Vercel, crie um registro **CNAME** `klasso` → `cname.vercel-dns.com`.
+5. **Ignored Build Step** (opcional, recomendado): `git diff HEAD^ HEAD --quiet -- apps/klasso` para não rebuildar o Klasso quando só o site mudar.
+
+### 4. Asaas (sandbox primeiro)
+Webhook para `https://klasso.colegioexito.com.br/api/webhooks/asaas` com o mesmo token de `KLASSO_ASAAS_WEBHOOK_TOKEN`; cobranças com `externalReference` = id da matrícula.
 
 ## Estrutura
 

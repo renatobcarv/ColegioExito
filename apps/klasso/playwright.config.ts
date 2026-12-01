@@ -22,7 +22,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
-      KLASSO_DATABASE_URL: process.env.KLASSO_DATABASE_URL ?? 'postgres://postgres@localhost:55432/klasso',
+      KLASSO_DATABASE_URL: process.env.KLASSO_DATABASE_URL ?? 'postgres://klasso_app@localhost:55432/klasso',
       KLASSO_AUTH_MODE: 'dev',
       KLASSO_ALLOW_DEV_AUTH: 'true',
       KLASSO_DEV_SECRET: 'e2e-segredo-apenas-para-teste-local-0123456789',

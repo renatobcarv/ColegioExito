@@ -43,10 +43,7 @@ export async function POST(req: Request) {
   }
 
   if (!EVENTOS_PAGO.has(dados.event) || !dados.payment?.externalReference) {
-    await asService((tx) => tx`
-      insert into klasso.webhook_events (provedor, id_evento, tipo, status, detalhe, processado_em)
-      values ('asaas', ${dados.id}, ${dados.event}, 'ignorado', 'evento sem efeito no Klasso', now())
-      on conflict (provedor, id_evento) do nothing`);
+    await asService((tx) => tx`select klasso.registrar_evento_ignorado('asaas', ${dados.id}, ${dados.event}, 'evento sem efeito no Klasso')`);
     return NextResponse.json({ ok: true, resultado: 'ignorado' });
   }
 
