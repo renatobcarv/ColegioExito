@@ -52,6 +52,7 @@ Decisão: subdomínio `klasso.colegioexito.com.br` e **o mesmo projeto Supabase*
    ```sql
    alter role klasso_app with password '<senha forte>';
    ```
+   Se o passo 1 der erro em `grant authenticated to klasso_app` (permissão negada), **pare** e avise antes de seguir: a alternativa é conectar como `postgres`, que funciona mas dá ao Klasso acesso ao banco inteiro (inclusive cofre e cadastros). Só use com aceite explícito da gestão.
 3. **Não** adicione o schema `klasso` em Settings → API → Exposed schemas. O app fala com o banco direto pelo servidor; a API pública não precisa enxergar o Klasso.
 
 ### 2. Unidade e equipe
