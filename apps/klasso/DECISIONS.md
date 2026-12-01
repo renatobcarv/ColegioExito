@@ -32,13 +32,14 @@ Registro das decisões técnicas tomadas na implementação e do que **depende d
 | D14 | Coordenação vê a equipe, mas **não vê comissões nem receita por pessoa**; isso é só gestão, financeiro e admin | “Não exponha comissões alheias”. Ajustável se a gestão decidir diferente. |
 | D15 | Webhook Asaas: token no cabeçalho `asaas-access-token`, comparação em tempo constante; ID do evento e ID do pagamento únicos; pagamento leva a matrícula para **validação** (não confirma sozinho) | Idempotência e conciliação; a confirmação final continua humana até a regra P5. |
 | D16 | Estilo em **CSS próprio com os tokens do kit**, sem Tailwind/shadcn | Menos dependências e controle fino do visual do kit; a especificação permite “reutilizar o stack compatível”. Pode migrar depois sem mudar regras. |
+| D18 | Com o Supabase compartilhado, o app conecta como **`klasso_app`** (NOINHERIT): sem papel assumido não lê nada; só assume `authenticated` (RLS) e executa as funções de webhook. O schema `klasso` **não** é exposto na API pública | O mesmo projeto guarda o cofre de senhas e os cadastros do site: um vazamento da conexão do Klasso não pode abrir o resto. Testado em `regras.test.ts`. |
 | D17 | Navegação mostra **só os módulos que existem**. Leads/pipeline, turmas, financeiro detalhado, expedientes e relatórios ainda não aparecem | Não fingir funcionalidade pronta. |
 
 ## 3. Pendências que precisam de decisão (não inventadas)
 
 | # | Pendência | O que o sistema faz hoje |
 | --- | --- | --- |
-| P1 | **Domínio/rota e autorização de deploy** (ex.: `klasso.colegioexito.com.br`, projeto Vercel próprio) e se o Klasso usa **o mesmo projeto Supabase** do site ou um **projeto separado** | Nenhum deploy foi feito. Recomendação: projeto Supabase separado (isolamento de usuários e dados) e subdomínio próprio. |
+| P1 | ~~Domínio e projeto Supabase~~ **Decidido (01/12/2026):** `klasso.colegioexito.com.br`, projeto Vercel próprio (Root Directory `apps/klasso`) e **o mesmo projeto Supabase** do site | Ver D18. Os logins do Supabase Auth são compartilhados com o site; só quem está em `klasso.members` entra no Klasso. |
 | P2 | Quantidade de matriculadores e quem é admin | Seed fictício com 3 matriculadores, gestão, coordenação e financeiro. |
 | P3 | Meta 40 é **individual ou institucional**? Peso de técnico × rápido? Metas por produto? | Ambas configuráveis; o banco já aceita meta por produto (`produto`), a interface ainda usa “todos os produtos”. |
 | P4 | **Competência** da matrícula (dia da confirmação × dia do fechamento) e **política de reabertura** de mês | Conta no dia da confirmação; mês não é travado. |

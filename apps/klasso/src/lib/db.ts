@@ -36,7 +36,10 @@ export async function asUser<T>(userId: string, fn: (tx: Tx) => Promise<T>, emai
   }) as Promise<T>;
 }
 
-/** Só para integrações do servidor (webhooks). Não use com dados vindos do navegador sem validar. */
+/**
+ * Só para integrações do servidor (webhooks). Em produção a conexão é o usuário "klasso_app",
+ * que fora do papel authenticated só executa as funções de integração (db/migrations/0004).
+ */
 export async function asService<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return sql().begin(async (tx) => fn(tx)) as Promise<T>;
 }

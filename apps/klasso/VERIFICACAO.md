@@ -1,13 +1,13 @@
 # Klasso · Relatório de verificação (incremento 1)
 
-Data: 01/12/2026. Ambiente: Node 22.23, PostgreSQL 16.15 local com imitação mínima do Supabase (`db/local/supabase-stub.sql`), Chromium/Playwright 1.63. **Sem deploy e sem acesso a Supabase ou Asaas reais.**
+Data: 01/12/2026 (atualizado com a decisão de domínio e Supabase compartilhado). Ambiente: Node 22.23, PostgreSQL 16.15 local com imitação mínima do Supabase (`db/local/supabase-stub.sql`), Chromium/Playwright 1.63. **Sem deploy e sem acesso a Supabase ou Asaas reais.**
 
 ## Comandos executados e resultado
 
 | Comando | Resultado |
 | --- | --- |
-| `npm run db:local` | Banco recriado: 3 migrations + seed fictício, sem erros. Migrations rodadas 2× seguidas sem erro (idempotentes). |
-| `npm run test` | **46/46** passando (22 metas, 9 finanças, 15 regras de banco) |
+| `npm run db:local` | Banco recriado: 4 migrations + seed fictício, sem erros. Migrations rodadas 2× seguidas sem erro (idempotentes). |
+| `npm run test` | **47/47** passando (22 metas, 9 finanças, 16 regras de banco), com o app conectado como `klasso_app`; repetível sem recriar o banco |
 | `npm run typecheck` | Sem erros |
 | `npm run build` | Build de produção ok (8 rotas) |
 | `npm run test:e2e` | **8/8** passando (fluxo crítico no navegador contra `next start`) |
@@ -28,6 +28,8 @@ Data: 01/12/2026. Ambiente: Node 22.23, PostgreSQL 16.15 local com imitação m�
 | Cancelamento/estorno cria ajuste rastreável | `regras.test.ts` (comissão +100/−100, eventos) e E2E 7 | ✅ |
 | Vendedor A não acessa carteira de B; gestão vê o consolidado | `regras.test.ts` (matrículas, contatos, comissões, calendário, metas) e E2E 4/5 | ✅ |
 | Outra organização não vê nada; visitante sem login não lê nada | `regras.test.ts` | ✅ |
+| Usuário de conexão `klasso_app` sozinho não lê Klasso nem tabelas do site e não vira `postgres` | `regras.test.ts` | ✅ |
+| Script da unidade real (`db/setup/unidade-tec-mais.sql`): vincula por e-mail, avisa quem falta, repetível | Rodado 2× no banco local | ✅ |
 | Pagamento posterior não muda vendedor nem turno | `regras.test.ts` (webhook mantém responsável e expediente) | ✅ |
 | Alterar preço não muda contrato anterior | `regras.test.ts` | ✅ |
 | Filtros geral, presencial e remoto reconciliam | `regras.test.ts` (total = presencial + remoto) e E2E 6 | ✅ |

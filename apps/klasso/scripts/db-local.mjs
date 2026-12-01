@@ -3,7 +3,7 @@
 //      npm run db:local -- --stop  (desliga o servidor)
 // Requer os binários do PostgreSQL 16 (PG_BIN) e o usuário de sistema "postgres".
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -23,11 +23,20 @@ if (!existsSync(path.join(DATA, 'PG_VERSION'))) {
   execFileSync('chown', ['postgres', DATA]);
   asPg(`${PG_BIN}/initdb -D ${DATA} -A trust -U postgres > /dev/null`);
 }
-if (!existsSync(path.join(DATA, 'postmaster.pid'))) {
+const rodando = () => {
+  try {
+    execFileSync('su', ['postgres', '-c', `${PG_BIN}/pg_ctl -D ${DATA} status`], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+};
+if (!rodando()) {
+  rmSync(path.join(DATA, 'postmaster.pid'), { force: true }); // trava antiga de uma máquina reiniciada
   asPg(`${PG_BIN}/pg_ctl -D ${DATA} -o "-p ${PORT} -k ${DATA} -c listen_addresses=localhost" -l ${DATA}/log -w start > /dev/null`);
 }
 psql(['-d', 'postgres', '-c', `drop database if exists ${DB} with (force)`, '-c', `create database ${DB}`]);
 psql(['-d', DB, '-f', path.join(root, 'db/local/supabase-stub.sql')]);
 for (const f of readdirSync(path.join(root, 'db/migrations')).sort()) psql(['-d', DB, '-f', path.join(root, 'db/migrations', f)]);
 if (!process.argv.includes('--no-seed')) for (const f of readdirSync(path.join(root, 'db/seed')).sort()) psql(['-d', DB, '-f', path.join(root, 'db/seed', f)]);
-console.log(`Banco local pronto: postgres://postgres@localhost:${PORT}/${DB}`);
+console.log(`Banco local pronto: postgres://postgres@localhost:${PORT}/${DB} (app: postgres://klasso_app@localhost:${PORT}/${DB})`);

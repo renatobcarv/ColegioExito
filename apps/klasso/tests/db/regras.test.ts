@@ -2,9 +2,13 @@
 // pela mesma camada que o app usa (asUser → papel authenticated + auth.uid()).
 // Pré-requisito: npm run db:local (banco local recriado com migrations + seed sintético).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import postgres from 'postgres';
 
-process.env.KLASSO_DATABASE_URL ??= 'postgres://postgres@localhost:55432/klasso';
+// O app conecta como "klasso_app" (privilégio mínimo, db/migrations/0004). Preparação e limpeza usam o administrador.
+process.env.KLASSO_DATABASE_URL ??= 'postgres://klasso_app@localhost:55432/klasso';
 const { asUser, asService, sql, traduzErro } = await import('@/lib/db');
+const admin = postgres(process.env.KLASSO_TEST_ADMIN_URL ?? 'postgres://postgres@localhost:55432/klasso', { max: 2, onnotice: () => {} });
+const adm = <T,>(fn: (tx: postgres.TransactionSql) => Promise<T>) => admin.begin(fn) as Promise<T>;
 
 const U = {
   henrique: '30000000-0000-4000-8000-000000000001',
@@ -39,7 +43,7 @@ async function criar(user: string, extra: Record<string, unknown> = {}) {
 
 beforeAll(async () => {
   // garante banco do teste limpo de execuções anteriores (somente dados de teste)
-  await asService(async (tx) => {
+  await adm(async (tx) => {
     await tx`delete from klasso.enrollment_events where enrollment_id in (select id from klasso.enrollments where chave_idempotencia like 'teste-%')`;
     await tx`delete from klasso.commissions where enrollment_id in (select id from klasso.enrollments where chave_idempotencia like 'teste-%')`;
     await tx`delete from klasso.payments where enrollment_id in (select id from klasso.enrollments where chave_idempotencia like 'teste-%')`;
@@ -49,6 +53,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await sql().end();
+  await admin.end();
 });
 
 describe('acesso entre usuários', () => {
@@ -93,7 +98,7 @@ describe('acesso entre usuários', () => {
 
   it('isolamento entre organizações: membro de outra unidade não vê nada da TEC Mais', async () => {
     const outro = '30000000-0000-4000-8000-0000000000ff';
-    await asService(async (tx) => {
+    await adm(async (tx) => {
       await tx`insert into auth.users (id, email) values (${outro}, 'outra@klasso.test') on conflict do nothing`;
       await tx`insert into klasso.organizations (id, nome, slug, dados_sinteticos) values ('10000000-0000-4000-8000-0000000000ff', 'Outra (teste)', 'outra-teste', true) on conflict do nothing`;
       await tx`insert into klasso.branches (id, organization_id, nome, dados_sinteticos) values ('20000000-0000-4000-8000-0000000000ff', '10000000-0000-4000-8000-0000000000ff', 'Outra unidade (teste)', true) on conflict do nothing`;
@@ -110,11 +115,22 @@ describe('acesso entre usuários', () => {
   });
 
   it('visitante sem login (anon) não lê nada', async () => {
-    const r = await erroDe(sql().begin(async (tx) => {
+    const r = await erroDe(admin.begin(async (tx) => {
       await tx.unsafe('set local role anon');
       return tx`select * from klasso.enrollments limit 1`;
     }));
     expect(r).toBe('sem_permissao');
+  });
+});
+
+describe('usuário de conexão do app (klasso_app)', () => {
+  it('sem assumir um usuário, não lê nem grava nada do Klasso nem do site', async () => {
+    await adm((tx) => tx`create table if not exists public.segredo_do_site (x text)`);
+    expect(await erroDe(sql()`select * from klasso.enrollments limit 1`)).toBe('sem_permissao');
+    expect(await erroDe(sql()`select * from klasso.members limit 1`)).toBe('sem_permissao');
+    expect(await erroDe(sql()`select * from public.segredo_do_site`)).toBe('sem_permissao');
+    expect(await erroDe(sql()`insert into klasso.webhook_events (provedor, id_evento) values ('x', 'y')`)).toBe('sem_permissao');
+    expect(await erroDe(sql().unsafe('set role postgres'))).toBe('sem_permissao');
   });
 });
 
@@ -126,9 +142,9 @@ describe('integridade das matrículas', () => {
       asUser(U.fin, (tx) => tx`select klasso.confirmar_matricula(${id}) as r`),
     ]);
     expect([a[0]!.r, b[0]!.r].sort()).toEqual(['confirmada', 'ja_confirmada']);
-    const [c] = await asService((tx) => tx`select count(*)::int n, sum(valor_cents)::int v from klasso.commissions where enrollment_id = ${id}`);
+    const [c] = await adm((tx) => tx`select count(*)::int n, sum(valor_cents)::int v from klasso.commissions where enrollment_id = ${id}`);
     expect(c).toMatchObject({ n: 1, v: 10000 });
-    const [e] = await asService((tx) => tx`select count(*)::int n from klasso.enrollment_events where enrollment_id = ${id} and para = 'confirmada'`);
+    const [e] = await adm((tx) => tx`select count(*)::int n from klasso.enrollment_events where enrollment_id = ${id} and para = 'confirmada'`);
     expect(e!.n).toBe(1);
   });
 
@@ -151,9 +167,9 @@ describe('integridade das matrículas', () => {
     const ev = `evt_${chave()}`;
     expect((await pagar(ev))[0]!.r).toBe('processado');
     expect((await pagar(ev))[0]!.r).toBe('duplicado');
-    const [p] = await asService((tx) => tx`select count(*)::int n from klasso.payments where enrollment_id = ${id}`);
+    const [p] = await adm((tx) => tx`select count(*)::int n from klasso.payments where enrollment_id = ${id}`);
     expect(p!.n).toBe(1);
-    const [m] = await asService((tx) => tx`select status, responsavel_id, expediente from klasso.enrollments where id = ${id}`);
+    const [m] = await adm((tx) => tx`select status, responsavel_id, expediente from klasso.enrollments where id = ${id}`);
     expect(m).toMatchObject({ status: 'validacao', responsavel_id: M.carla, expediente: 'remoto' });
     // usuário comum não consegue chamar a função de integração
     expect(await erroDe(asUser(U.henrique, (tx) => tx`select klasso.registrar_pagamento_integracao('asaas', 'x', 'y', 'z', ${id}, 1, now())`))).toBe('sem_permissao');
@@ -167,24 +183,24 @@ describe('integridade das matrículas', () => {
     expect(r!.r).toBe('estornada');
     const [again] = await asUser(U.fin, (tx) => tx`select klasso.cancelar_matricula(${id}, 'Desistência antes do início') as r`);
     expect(again!.r).toBe('estornada');
-    const com = await asService((tx) => tx`select tipo, valor_cents::int v from klasso.commissions where enrollment_id = ${id} order by tipo`);
+    const com = await adm((tx) => tx`select tipo, valor_cents::int v from klasso.commissions where enrollment_id = ${id} order by tipo`);
     expect(com).toEqual([{ tipo: 'comissao', v: 10000 }, { tipo: 'estorno', v: -10000 }]);
-    const ev = await asService((tx) => tx`select para from klasso.enrollment_events where enrollment_id = ${id} order by id`);
+    const ev = await adm((tx) => tx`select para from klasso.enrollment_events where enrollment_id = ${id} order by id`);
     expect(ev.map((e) => e.para)).toEqual(['pagamento_pendente', 'confirmada', 'estornada']);
     expect(await erroDe(asUser(U.fin, (tx) => tx`select klasso.confirmar_matricula(${id})`))).toBe('status_final');
   });
 
   it('alterar o preço da oferta não muda contrato anterior', async () => {
     const antes = await criar(U.bruno);
-    await asService((tx) => tx`update klasso.course_offers set mensalidade_cents = 35900 where id = ${OF_TEC}`);
+    await adm((tx) => tx`update klasso.course_offers set mensalidade_cents = 35900 where id = ${OF_TEC}`);
     try {
       const depois = await criar(U.bruno);
-      const r = await asService((tx) => tx`select id, mensalidade_cents::int m from klasso.enrollments where id in (${antes}, ${depois})`);
+      const r = await adm((tx) => tx`select id, mensalidade_cents::int m from klasso.enrollments where id in (${antes}, ${depois})`);
       const by = Object.fromEntries(r.map((x) => [x.id, x.m]));
       expect(by[antes]).toBe(33900);
       expect(by[depois]).toBe(35900);
     } finally {
-      await asService((tx) => tx`update klasso.course_offers set mensalidade_cents = 33900 where id = ${OF_TEC}`);
+      await adm((tx) => tx`update klasso.course_offers set mensalidade_cents = 33900 where id = ${OF_TEC}`);
     }
   });
 
@@ -202,11 +218,11 @@ describe('integridade das matrículas', () => {
 
 describe('metas versionadas', () => {
   it('alteração exige justificativa, guarda histórico e a vigente é a última versão', async () => {
-    const mes = '2031-01-01';
+    const mes = `${2100 + Math.floor(Math.random() * 800)}-0${1 + Math.floor(Math.random() * 9)}-01`; // mês distante e único: o teste pode rodar várias vezes
     await asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, ${M.bruno}, ${mes}::date, 30)`);
     expect(await erroDe(asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, ${M.bruno}, ${mes}::date, 35)`))).toBe('justificativa');
     await asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, ${M.bruno}, ${mes}::date, 35, 'Reforço de campanha')`);
-    const hist = await asService((tx) => tx`select versao, meta from klasso.monthly_goals where member_id = ${M.bruno} and mes = ${mes}::date order by versao`);
+    const hist = await adm((tx) => tx`select versao, meta from klasso.monthly_goals where member_id = ${M.bruno} and mes = ${mes}::date order by versao`);
     expect(hist).toEqual([{ versao: 1, meta: 30 }, { versao: 2, meta: 35 }]);
     const [vig] = await asUser(U.bruno, (tx) => tx`select meta from klasso.metas_vigentes where member_id = ${M.bruno} and mes = ${mes}::date`);
     expect(vig!.meta).toBe(35);
