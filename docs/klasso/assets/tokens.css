@@ -1,0 +1,14 @@
+:root {
+  --kl-background: #F4F6FA;
+  --kl-surface: #FFFFFF;
+  --kl-ink: #13233C;
+  --kl-muted: #52647C;
+  --kl-primary: #2459E0;
+  --kl-accent: #EA792B;
+  --kl-success: #16805C;
+  --kl-warning: #A96813;
+  --kl-danger: #C63F4A;
+  --kl-border: #DCE3ED;
+  --kl-dark: #0C1729;
+  --kl-radius: 12px;
+}

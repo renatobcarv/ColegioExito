@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "background": "#F4F6FA",
+    "surface": "#FFFFFF",
+    "ink": "#13233C",
+    "muted": "#52647C",
+    "primary": "#2459E0",
+    "accent": "#EA792B",
+    "success": "#16805C",
+    "warning": "#A96813",
+    "danger": "#C63F4A",
+    "border": "#DCE3ED",
+    "dark": "#0C1729"
+  },
+  "fontFamily": "Inter, Geist, system-ui, sans-serif",
+  "space": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "radius": [
+    8,
+    12,
+    16
+  ],
+  "iconSize": 24
+}

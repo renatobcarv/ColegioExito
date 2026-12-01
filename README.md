@@ -183,6 +183,10 @@ Guarda as senhas das contas da escola (Instagram, Gmail, Meta, domínio, sistema
 | Criptografia | `src/scripts/cofre-crypto.ts` |
 | Tabelas e regras de acesso | `supabase/migrations/0004_cofre.sql` |
 
+## Klasso (CRM comercial da TEC Mais)
+
+App separado em [`apps/klasso/`](apps/klasso/README.md) (Next.js + PostgreSQL/Supabase), com metas, matrículas e dashboards. Não interfere no build do site. Especificação e assets em [`docs/klasso/`](docs/klasso/).
+
 ## Publicar (Vercel)
 
 A Vercel publica sozinha a cada push na `main` (e gera uma prévia para cada branch/PR).
