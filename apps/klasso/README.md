@@ -1,6 +1,6 @@
-# Klasso
+# Gestão comercial TEC Mais (white label Klasso)
 
-CRM comercial interno da **TEC Mais Valparaíso de Goiás**, no ambiente digital do Colégio Êxito. Prioridade: **metas mensais individuais e institucionais**, com desdobramento semanal e diário, e consolidação de todas as matrículas (presenciais e remotas).
+CRM comercial interno da **TEC Mais Valparaíso de Goiás**. Para a equipe o sistema é **100% TEC Mais** (logo, cores azul-marinho `#000066` e laranja `#F06022`, títulos); **Klasso** é só o software que o fornece, citado em “Desenvolvido por Klasso” no rodapé do menu. O código, o schema `klasso` e as variáveis `KLASSO_*` mantêm o nome técnico. Prioridade: **metas mensais individuais e institucionais**, com desdobramento semanal e diário, e consolidação de todas as matrículas (presenciais e remotas).
 
 Especificação, prompt mestre, tokens e assets: [`docs/klasso/`](../../docs/klasso/). Decisões e pendências: [`DECISIONS.md`](DECISIONS.md). Testes executados: [`VERIFICACAO.md`](VERIFICACAO.md).
 
@@ -14,6 +14,7 @@ Especificação, prompt mestre, tokens e assets: [`docs/klasso/`](../../docs/kla
 | Motor de metas | Cotas diárias inteiras pelo calendário, semanas parciais, plano original × realizado, restante e **ritmo necessário**, replanejamento sem mexer no histórico. |
 | Matrículas | Cadastro rápido, snapshot do preço, idempotência (duplo clique não duplica), um aluno não tem duas matrículas ativas no mesmo curso, etapas, confirmação atômica, cancelamento e estorno com ajuste de comissão. |
 | Dashboards | Individual (meta mensal dominante, semana, dia, ritmo, ações prioritárias, comissão própria) e gerencial (meta coletiva, desempenho por matriculador, receitas separadas, comparativo de expedientes, filtros e detalhamento até a matrícula). |
+| Visualização de resultados | Gráfico do mês (realizado acumulado × plano, com meta, “hoje”, dica ao passar o mouse/teclado e versão em tabela), **ranking da equipe** por % da meta, **metas por produto** (técnicos × rápidos, opcionais e versionadas) e **painel para TV** em `/tv` (gestão/coordenação; atualiza a cada 60 s; sem nomes de alunos, telefones, valores ou comissões). |
 | Integração | Webhook do Asaas (sandbox) idempotente. |
 | Segurança | RLS em todas as tabelas, escrita só por funções que conferem o papel, auditoria com ator e horário. |
 
@@ -47,7 +48,7 @@ npm run test:e2e          # Playwright: recria o banco, sobe "next start" e perc
 Decisão: subdomínio `klasso.colegioexito.com.br` e **o mesmo projeto Supabase** do site (schema `klasso` separado). Como o projeto também guarda o cofre de senhas e os cadastros do site, o app conecta com o usuário **`klasso_app`** (migration 0004), que só enxerga o Klasso pelas regras de acesso, e **nunca** com `postgres`.
 
 ### 1. Banco (Supabase → SQL Editor)
-1. Rode, nesta ordem, o conteúdo de `db/migrations/0001_klasso_base.sql`, `0002_klasso_operacoes.sql`, `0003_klasso_agregados.sql` e `0004_klasso_papel_app.sql`. Não rode `db/local/` nem `db/seed/` em produção.
+1. Rode, nesta ordem, o conteúdo de `db/migrations/0001_klasso_base.sql`, `0002_klasso_operacoes.sql`, `0003_klasso_agregados.sql`, `0004_klasso_papel_app.sql` e `0005_klasso_produtos.sql`. Em um banco que já tem 0001–0004, rode só a `0005`. Não rode `db/local/` nem `db/seed/` em produção.
 2. Defina a senha do usuário do app (gere uma forte e não a guarde no Git):
    ```sql
    alter role klasso_app with password '<senha forte>';

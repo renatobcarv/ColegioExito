@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { contexto, podeDefinirMetas } from '@/server/session';
-import { diasCalendario, mesValido, metasDoMes, progressoIndividual } from '@/server/queries';
+import { diasCalendario, hojeNoMes, mesAtual, mesValido, metasDoMes, progressoIndividual } from '@/server/queries';
+import { monthDays } from '@/domain/dates';
+import { MonthChart } from '@/components/MonthChart';
+import { MetasProduto } from '@/components/Ranking';
 import { ajustarDia, definirMeta, gerarCalendario } from '@/server/actions';
-import { reconcile, weekly } from '@/domain/goals';
+import { curve, reconcile, weekly } from '@/domain/goals';
 import { GoalHero, WeekDay } from '@/components/GoalHero';
 import { Empty, Flash, dataHora, diaCurto, nomeMes } from '@/components/ui';
 
@@ -24,7 +27,11 @@ export default async function Metas({ searchParams }: { searchParams: Promise<Re
         {meu.progresso ? (
           <>
             <GoalHero titulo="Minha meta mensal" p={meu.progresso} mesRotulo={nomeMes(mes)} />
-            <WeekDay p={meu.progresso} />
+            {mes === mesAtual() && <WeekDay p={meu.progresso} />}
+            <MetasProduto produtos={meu.produtos} />
+            <section className="card">
+              <MonthChart titulo="Meu realizado × plano" pontos={curve(meu.progresso, monthDays(mes), hojeNoMes(mes))} meta={meu.progresso.target} hoje={hojeNoMes(mes)} />
+            </section>
             <section className="card">
               <div className="card__head"><h2>Plano por semana</h2><span className="small muted">Plano original (não muda com o replanejamento)</span></div>
               <div className="table-wrap"><table>
@@ -39,8 +46,11 @@ export default async function Metas({ searchParams }: { searchParams: Promise<Re
   }
 
   const d = await metasDoMes(ctx, mes);
-  const inst = d.vigentes.find((v) => v.member_id === null);
-  const conc = inst ? reconcile(inst.meta, d.vigentes.filter((v) => v.member_id !== null).map((v) => v.meta)) : null;
+  const geral = d.vigentes.filter((v) => v.produto === null);
+  const inst = geral.find((v) => v.member_id === null);
+  const conc = inst ? reconcile(inst.meta, geral.filter((v) => v.member_id !== null).map((v) => v.meta)) : null;
+  const metaProd = (member: string | null, produto: 'tecnico' | 'rapido') => d.vigentes.find((v) => v.member_id === member && v.produto === produto);
+  const linhasProd: { id: string | null; nome: string }[] = [{ id: null, nome: 'Unidade (institucional)' }, ...d.membros];
   const foco = sp.membro && d.membros.some((m) => m.id === sp.membro) ? sp.membro : d.membros[0]?.id;
   const [dias, focoProg] = foco ? await Promise.all([diasCalendario(ctx, foco, mes), progressoIndividual(ctx, foco, mes)]) : [[], null];
   const nomeFoco = d.membros.find((m) => m.id === foco)?.nome;
@@ -74,7 +84,7 @@ export default async function Metas({ searchParams }: { searchParams: Promise<Re
             <thead><tr><th>Matriculador</th><th className="r">Dias de trabalho</th><th className="r">Meta atual</th><th>Alterar meta</th><th className="r">Calendário</th></tr></thead>
             <tbody>
               {d.membros.map((m) => {
-                const v = d.vigentes.find((x) => x.member_id === m.id);
+                const v = geral.find((x) => x.member_id === m.id);
                 const cal = d.dias.find((x) => x.member_id === m.id);
                 return (
                   <tr key={m.id}>
@@ -105,6 +115,39 @@ export default async function Metas({ searchParams }: { searchParams: Promise<Re
             </tbody>
           </table></div>
         )}
+      </section>
+
+      <section className="card" aria-labelledby="mprod">
+        <div className="card__head"><h2 id="mprod">Metas por produto <small className="muted">(opcional)</small></h2><span className="small muted">Técnicos e rápidos com ritmo próprio, no mesmo calendário. A meta geral continua sendo a principal.</span></div>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Meta de</th><th>Cursos técnicos</th><th>Cursos rápidos</th></tr></thead>
+          <tbody>
+            {linhasProd.map((m) => (
+              <tr key={m.id ?? 'unidade'}>
+                <td><strong>{m.nome}</strong></td>
+                {(['tecnico', 'rapido'] as const).map((produto) => {
+                  const atual = metaProd(m.id, produto);
+                  const bloqueado = m.id === null && !instForm;
+                  const idc = `p-${m.id ?? 'u'}-${produto}`;
+                  return (
+                    <td key={produto}>
+                      {bloqueado ? (atual ? `${atual.meta} (v${atual.versao})` : '—') : (
+                        <form action={definirMeta} className="inline-form">
+                          <input type="hidden" name="mes" value={mes} /><input type="hidden" name="member_id" value={m.id ?? ''} /><input type="hidden" name="produto" value={produto} />
+                          <label className="sr" htmlFor={idc}>Meta de {produto === 'tecnico' ? 'técnicos' : 'rápidos'} · {m.nome}</label>
+                          <input id={idc} type="number" name="meta" min={0} required defaultValue={atual?.meta ?? ''} style={{ width: 80 }} />
+                          <label className="sr" htmlFor={`${idc}-j`}>Justificativa</label>
+                          <input id={`${idc}-j`} name="justificativa" maxLength={500} placeholder={atual ? 'Justificativa' : 'Opcional'} style={{ minWidth: 120 }} />
+                          <button className="btn btn--ghost btn--sm" type="submit">{atual ? `v${atual.versao + 1}` : 'Definir'}</button>
+                        </form>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
       </section>
 
       {foco && (
@@ -158,9 +201,9 @@ export default async function Metas({ searchParams }: { searchParams: Promise<Re
         <div className="card__head"><h2 id="hist">Histórico de alterações</h2></div>
         {d.historico.length === 0 ? <p className="small muted">Nenhuma meta registrada neste mês.</p> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>Quando</th><th>Meta de</th><th className="r">Valor</th><th className="r">Versão</th><th>Justificativa</th><th>Por</th></tr></thead>
+            <thead><tr><th>Quando</th><th>Meta de</th><th>Produto</th><th className="r">Valor</th><th className="r">Versão</th><th>Justificativa</th><th>Por</th></tr></thead>
             <tbody>{d.historico.map((h) => (
-              <tr key={h.id}><td className="num small">{dataHora(h.criado_em)}</td><td>{h.member_id ? d.membros.find((m) => m.id === h.member_id)?.nome ?? 'Colaborador' : 'Institucional'}</td><td className="r num">{h.meta}</td><td className="r num">{h.versao}</td><td className="small">{h.justificativa ?? '—'}</td><td className="small">{h.autor ?? '—'}</td></tr>
+              <tr key={h.id}><td className="num small">{dataHora(h.criado_em)}</td><td>{h.member_id ? d.membros.find((m) => m.id === h.member_id)?.nome ?? 'Colaborador' : 'Institucional'}</td><td className="small">{h.produto === 'tecnico' ? 'Técnicos' : h.produto === 'rapido' ? 'Rápidos' : 'Todos'}</td><td className="r num">{h.meta}</td><td className="r num">{h.versao}</td><td className="small">{h.justificativa ?? '—'}</td><td className="small">{h.autor ?? '—'}</td></tr>
             ))}</tbody>
           </table></div>
         )}

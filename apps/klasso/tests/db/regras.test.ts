@@ -239,6 +239,25 @@ describe('metas versionadas', () => {
     expect(ids.has(M.bruno)).toBe(false);
   });
 
+  it('meta por produto é independente da meta geral e versionada à parte', async () => {
+    const mes = `${2100 + Math.floor(Math.random() * 800)}-0${1 + Math.floor(Math.random() * 9)}-01`;
+    await asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, null, ${mes}::date, 100)`);
+    await asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, null, ${mes}::date, 60, null, 'tecnico')`);
+    await asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, null, ${mes}::date, 40, null, 'rapido')`);
+    expect(await erroDe(asUser(U.henrique, (tx) => tx`select klasso.definir_meta(${BR}, null, ${mes}::date, 70, null, 'tecnico')`))).toBe('justificativa');
+    const vig = await asUser(U.ana, (tx) => tx`select produto, meta, versao from klasso.metas_vigentes where branch_id = ${BR} and member_id is null and mes = ${mes}::date order by produto nulls first`);
+    expect(vig).toEqual([{ produto: null, meta: 100, versao: 1 }, { produto: 'tecnico', meta: 60, versao: 1 }, { produto: 'rapido', meta: 40, versao: 1 }]);
+  });
+
+  it('matriculador vê o total da unidade por produto só em números', async () => {
+    const r = await asUser(U.ana, (tx) => tx`select * from klasso.confirmadas_por_dia_produto(${BR}, '2000-01-01', '2999-12-31')`);
+    expect(Object.keys(r[0] ?? { dia: 1, produto: 1, total: 1 }).sort()).toEqual(['dia', 'produto', 'total']);
+    const total = r.reduce((s, x) => s + x.total, 0);
+    const [real] = await adm((tx) => tx`select count(*)::int n from klasso.enrollments where branch_id = ${BR} and status = 'confirmada'`);
+    expect(total).toBe(real!.n);
+    expect(await erroDe(asUser('30000000-0000-4000-8000-0000000000ff', (tx) => tx`select * from klasso.confirmadas_por_dia_produto(${BR}, '2000-01-01', '2999-12-31')`))).toBe('sem_acesso');
+  });
+
   it('auditoria registra ator e horário', async () => {
     const r = await asUser(U.henrique, (tx) => tx`select acao, ator_user, em from klasso.audit_logs where acao = 'meta.definida' order by em desc limit 1`);
     expect(r[0]).toMatchObject({ acao: 'meta.definida' });

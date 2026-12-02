@@ -25,37 +25,51 @@ export function hojeNoMes(mes: string): ISODate {
   return hoje;
 }
 
-async function porDia(rows: { dia: string; total: number }[]) {
-  const out: Record<string, number> = {};
-  for (const r of rows) out[r.dia] = r.total;
-  return out;
-}
-
 // ---------------------------------------------------------------- metas
 type MetaVigente = { id: string; member_id: string | null; meta: number; versao: number };
 
-async function metaVigente(tx: Tx, branch: string, member: string | null, mes: string): Promise<MetaVigente | null> {
+async function metaVigente(tx: Tx, branch: string, member: string | null, mes: string, produto: Produto | null = null): Promise<MetaVigente | null> {
   const [r] = await tx<MetaVigente[]>`
     select id, member_id, meta, versao from klasso.metas_vigentes
-    where branch_id = ${branch} and member_id is not distinct from ${member} and mes = ${mes + '-01'}::date and produto is null`;
+    where branch_id = ${branch} and member_id is not distinct from ${member} and mes = ${mes + '-01'}::date
+      and produto is not distinct from ${produto}::klasso.produto`;
   return r ?? null;
 }
 
-export type Painel = { meta: MetaVigente | null; progresso: Progress | null; diasDefinidos: number };
+export type Produto = 'tecnico' | 'rapido';
+export const PRODUTOS: Produto[] = ['tecnico', 'rapido'];
+export type MetaProduto = { produto: Produto; meta: MetaVigente; progresso: Progress };
+export type Painel = { meta: MetaVigente | null; progresso: Progress | null; diasDefinidos: number; produtos: MetaProduto[]; dias: string[] };
+
+/** Metas por produto (opcionais): só as que foram definidas, com o mesmo calendário. */
+async function porProduto(tx: Tx, branch: string, member: string | null, mes: string, dias: string[], conf: { dia: string; produto: Produto; total: number }[]): Promise<MetaProduto[]> {
+  const out: MetaProduto[] = [];
+  for (const produto of PRODUTOS) {
+    const meta = await metaVigente(tx, branch, member, mes, produto);
+    if (!meta) continue;
+    const porDiaP: Record<string, number> = {};
+    for (const c of conf) if (c.produto === produto) porDiaP[c.dia] = (porDiaP[c.dia] ?? 0) + c.total;
+    out.push({ produto, meta, progresso: progress({ target: meta.meta, availableDays: dias, confirmedByDay: porDiaP, today: hojeNoMes(mes) }) });
+  }
+  return out;
+}
 
 export async function progressoIndividual(ctx: Contexto, memberId: string, mes: string): Promise<Painel> {
   const { de, ate } = limitesMes(mes);
   return asUser(ctx.userId, async (tx) => {
     const meta = await metaVigente(tx, ctx.membro.branch_id, memberId, mes);
-    const dias = await tx<{ dia: string }[]>`
-      select dia::text from klasso.calendar_days where member_id = ${memberId} and tipo = 'trabalho' and dia between ${de} and ${ate} order by dia`;
-    const conf = await tx<{ dia: string; total: number }[]>`
-      select confirmado_dia::text as dia, count(*)::int as total from klasso.enrollments
+    const dias = (await tx<{ dia: string }[]>`
+      select dia::text from klasso.calendar_days where member_id = ${memberId} and tipo = 'trabalho' and dia between ${de} and ${ate} order by dia`).map((d) => d.dia);
+    const conf = await tx<{ dia: string; produto: Produto; total: number }[]>`
+      select confirmado_dia::text as dia, produto, count(*)::int as total from klasso.enrollments
       where responsavel_id = ${memberId} and status = 'confirmada' and confirmado_dia between ${de} and ${ate}
-      group by confirmado_dia`;
-    if (!meta) return { meta: null, progresso: null, diasDefinidos: dias.length };
-    const p = progress({ target: meta.meta, availableDays: dias.map((d) => d.dia), confirmedByDay: await porDia(conf), today: hojeNoMes(mes) });
-    return { meta, progresso: p, diasDefinidos: dias.length };
+      group by confirmado_dia, produto`;
+    const produtos = await porProduto(tx, ctx.membro.branch_id, memberId, mes, dias, conf);
+    if (!meta) return { meta: null, progresso: null, diasDefinidos: dias.length, produtos, dias };
+    const totalDia: Record<string, number> = {};
+    for (const c of conf) totalDia[c.dia] = (totalDia[c.dia] ?? 0) + c.total;
+    const p = progress({ target: meta.meta, availableDays: dias, confirmedByDay: totalDia, today: hojeNoMes(mes) });
+    return { meta, progresso: p, diasDefinidos: dias.length, produtos, dias };
   });
 }
 
@@ -63,11 +77,15 @@ export async function progressoInstitucional(ctx: Contexto, mes: string): Promis
   const { de, ate } = limitesMes(mes);
   return asUser(ctx.userId, async (tx) => {
     const meta = await metaVigente(tx, ctx.membro.branch_id, null, mes);
-    const dias = await tx<{ dia: string }[]>`select dia::text from klasso.dias_uteis_unidade(${ctx.membro.branch_id}, ${de}, ${ate})`;
-    const conf = await tx<{ dia: string; total: number }[]>`select dia::text, total from klasso.confirmadas_por_dia(${ctx.membro.branch_id}, ${de}, ${ate})`;
-    if (!meta) return { meta: null, progresso: null, diasDefinidos: dias.length };
-    const p = progress({ target: meta.meta, availableDays: dias.map((d) => d.dia), confirmedByDay: await porDia(conf), today: hojeNoMes(mes) });
-    return { meta, progresso: p, diasDefinidos: dias.length };
+    const dias = (await tx<{ dia: string }[]>`select dia::text from klasso.dias_uteis_unidade(${ctx.membro.branch_id}, ${de}, ${ate})`).map((d) => d.dia);
+    const conf = await tx<{ dia: string; produto: Produto; total: number }[]>`
+      select dia::text, produto, total from klasso.confirmadas_por_dia_produto(${ctx.membro.branch_id}, ${de}, ${ate})`;
+    const produtos = await porProduto(tx, ctx.membro.branch_id, null, mes, dias, conf);
+    if (!meta) return { meta: null, progresso: null, diasDefinidos: dias.length, produtos, dias };
+    const totalDia: Record<string, number> = {};
+    for (const c of conf) totalDia[c.dia] = (totalDia[c.dia] ?? 0) + c.total;
+    const p = progress({ target: meta.meta, availableDays: dias, confirmedByDay: totalDia, today: hojeNoMes(mes) });
+    return { meta, progresso: p, diasDefinidos: dias.length, produtos, dias };
   });
 }
 
@@ -212,10 +230,20 @@ export async function painelGestao(ctx: Contexto, f: FiltrosMatricula & { mes: s
 
     // institucional (todas as matrículas confirmadas da unidade, de todos os expedientes; filtros aplicados)
     const metaInst = metas.find((m) => m.member_id === null)?.meta ?? null;
-    const diasUnidade = [...new Set(dias.map((d) => d.dia))];
+    const diasUnidade = [...new Set(dias.map((d) => d.dia))].sort();
     const confInst: Record<string, number> = {};
     for (const c of conf) if (!f.membro || c.responsavel_id === f.membro) confInst[c.dia] = (confInst[c.dia] ?? 0) + c.total;
     const institucional = metaInst === null ? null : progress({ target: metaInst, availableDays: diasUnidade, confirmedByDay: confInst, today: hoje });
+
+    // metas por produto (unidade, ou do matriculador filtrado), sempre com os filtros de expediente
+    const confProd = await tx<{ dia: string; produto: Produto; total: number }[]>`
+      select confirmado_dia::text as dia, produto, count(*)::int total from klasso.enrollments
+      where branch_id = ${ctx.membro.branch_id} and status = 'confirmada' and confirmado_dia between ${de} and ${ate}
+        and (${f.membro ?? null}::uuid is null or responsavel_id = ${f.membro ?? null}::uuid)
+        and (${expediente}::klasso.expediente is null or expediente = ${expediente}::klasso.expediente)
+      group by confirmado_dia, produto`;
+    const diasProduto = f.membro ? dias.filter((d) => d.member_id === f.membro).map((d) => d.dia) : diasUnidade;
+    const produtos = await porProduto(tx, ctx.membro.branch_id, f.membro ?? null, mes, diasProduto.sort(), confProd);
     const conciliacao = metaInst === null ? null : reconcile(metaInst, metas.filter((m) => m.member_id !== null).map((m) => m.meta));
 
     // receitas das matrículas confirmadas no mês (snapshot do contrato) e dinheiro efetivo
@@ -249,6 +277,7 @@ export async function painelGestao(ctx: Contexto, f: FiltrosMatricula & { mes: s
     return {
       mes,
       linhas,
+      produtos,
       institucional,
       metaInstitucional: metaInst,
       conciliacao,
@@ -271,12 +300,12 @@ export async function metasDoMes(ctx: Contexto, mes: string) {
   return asUser(ctx.userId, async (tx) => {
     const membros = await tx<{ id: string; nome: string }[]>`
       select id, nome from klasso.members where branch_id = ${ctx.membro.branch_id} and ativo and papel = 'matriculador' order by nome`;
-    const vigentes = await tx<{ member_id: string | null; meta: number; versao: number }[]>`
-      select member_id, meta, versao from klasso.metas_vigentes where branch_id = ${ctx.membro.branch_id} and mes = ${mes + '-01'}::date and produto is null`;
-    const historico = await tx<{ id: string; member_id: string | null; meta: number; versao: number; justificativa: string | null; criado_em: Date; autor: string | null }[]>`
-      select g.id, g.member_id, g.meta, g.versao, g.justificativa, g.criado_em, m.nome as autor
+    const vigentes = await tx<{ member_id: string | null; meta: number; versao: number; produto: Produto | null }[]>`
+      select member_id, meta, versao, produto from klasso.metas_vigentes where branch_id = ${ctx.membro.branch_id} and mes = ${mes + '-01'}::date`;
+    const historico = await tx<{ id: string; member_id: string | null; meta: number; versao: number; produto: Produto | null; justificativa: string | null; criado_em: Date; autor: string | null }[]>`
+      select g.id, g.member_id, g.meta, g.versao, g.produto, g.justificativa, g.criado_em, m.nome as autor
       from klasso.monthly_goals g left join klasso.members m on m.id = g.criado_por
-      where g.branch_id = ${ctx.membro.branch_id} and g.mes = ${mes + '-01'}::date and g.produto is null
+      where g.branch_id = ${ctx.membro.branch_id} and g.mes = ${mes + '-01'}::date
       order by g.criado_em desc limit 50`;
     const dias = await tx<{ member_id: string; trabalho: number; folgas: number; remoto: number }[]>`
       select member_id, count(*) filter (where tipo = 'trabalho')::int trabalho, count(*) filter (where tipo <> 'trabalho')::int folgas,
@@ -290,4 +319,13 @@ export async function diasCalendario(ctx: Contexto, memberId: string, mes: strin
   const { de, ate } = limitesMes(mes);
   return asUser(ctx.userId, (tx) => tx<{ dia: string; tipo: string; expediente: string | null }[]>`
     select dia::text, tipo, expediente from klasso.calendar_days where member_id = ${memberId} and dia between ${de} and ${ate} order by dia`);
+}
+
+// ---------------------------------------------------------------- painel de TV (sem dados de alunos)
+export async function ultimasConfirmadas(ctx: Contexto, limite = 6) {
+  return asUser(ctx.userId, (tx) => tx<{ id: string; curso: string; produto: Produto; vendedor: string; expediente: string; confirmado_em: Date }[]>`
+    select e.id, e.curso_nome as curso, e.produto, m.nome as vendedor, e.expediente, e.confirmado_em
+    from klasso.enrollments e join klasso.members m on m.id = e.responsavel_id
+    where e.branch_id = ${ctx.membro.branch_id} and e.status = 'confirmada'
+    order by e.confirmado_em desc limit ${limite}`);
 }

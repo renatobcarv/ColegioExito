@@ -19,7 +19,7 @@ test.describe.serial('login → meta → matrícula → confirmação → dashbo
   test('sem login vai para a tela de entrada', async ({ page }) => {
     await page.goto('/inicio');
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole('heading', { name: 'Entrar no Klasso' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gestão comercial' })).toBeVisible();
   });
 
   test('gestão altera meta individual só com justificativa e o histórico registra', async ({ browser }) => {
@@ -128,4 +128,30 @@ test.describe.serial('login → meta → matrícula → confirmação → dashbo
     await expect(c.locator('tr', { hasText: nome })).toContainText('Em validação');
     await expect(c.locator('tr', { hasText: nome })).toContainText('Remoto');
   });
+
+  test('gestão define meta por produto e vê gráfico, ranking e painel de TV', async ({ browser }) => {
+    const g = await entrar(browser, /Henrique/);
+    await g.goto('/metas');
+    await g.getByLabel('Meta de técnicos · Unidade (institucional)').fill('60');
+    await g.getByLabel('Meta de técnicos · Unidade (institucional)').locator('xpath=ancestor::form').getByRole('button').click();
+    await expect(g.locator('.alert--ok')).toContainText('Meta salva');
+    await g.goto('/gestao');
+    await expect(g.getByRole('region', { name: 'Meta de Cursos técnicos' })).toContainText('/ 60');
+    await expect(g.locator('.chart svg')).toHaveCount(1);
+    await expect(g.getByRole('list', { name: 'Ranking por percentual da meta' }).locator('li')).toHaveCount(3);
+    await g.goto('/tv');
+    await expect(g.getByText('Ranking por % da meta')).toBeVisible();
+    await expect(g.getByLabel('Meta mensal')).toContainText('/ 100');
+    await expect(g.locator('.tv__mini')).toContainText('Técnicos');
+    // a TV não mostra nome de aluno nem valores
+    await expect(g.locator('.tv')).not.toContainText(aluno);
+    await expect(g.locator('.tv')).not.toContainText('R$');
+  });
+
+  test('matriculador não abre o painel de TV', async ({ browser }) => {
+    const a = await entrar(browser, /Matriculador A/);
+    await a.goto('/tv');
+    await expect(a).toHaveURL(/\/inicio/);
+  });
 });
+

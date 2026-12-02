@@ -87,6 +87,8 @@ export type Progress = {
   today: { available: boolean; planned: number; replanned: number; confirmed: number };
   week: { weekStart: ISODate; planned: number; replanned: number; confirmed: number; from: ISODate | null; to: ISODate | null };
   weeks: (WeeklyQuota & { confirmed: number })[];
+  /** confirmadas por dia (cópia da entrada), para gráficos */
+  confirmedByDay: Record<ISODate, number>;
 };
 
 export function progress(input: ProgressInput): Progress {
@@ -163,7 +165,51 @@ export function progress(input: ProgressInput): Progress {
       to: weekDays.at(-1) ?? null,
     },
     weeks,
+    confirmedByDay: { ...input.confirmedByDay },
   };
+}
+
+export type CurvePoint = {
+  date: ISODate;
+  /** planejado acumulado pelo plano original até o fim do dia */
+  plan: number;
+  /** confirmadas acumuladas até o fim do dia; null nos dias que ainda não chegaram */
+  actual: number | null;
+};
+
+/**
+ * Curva do mês para o gráfico: plano acumulado × realizado acumulado, um ponto por dia corrido do mês.
+ * Dias de folga mantêm o plano estável; o realizado só existe até hoje (America/Sao_Paulo).
+ */
+export function curve(p: Progress, monthDays: ISODate[], today: ISODate): CurvePoint[] {
+  const quota = new Map(p.originalPlan.map((d) => [d.date, d.quota]));
+  let plan = 0;
+  let actual = 0;
+  return monthDays.map((date) => {
+    plan += quota.get(date) ?? 0;
+    actual += p.confirmedByDay[date] ?? 0;
+    return { date, plan, actual: date <= today ? actual : null };
+  });
+}
+
+export type RankEntry = { id: string; name: string; target: number | null; confirmed: number; percent: number | null; status: GoalStatus | null };
+
+/** Ranking por % da meta (quem tem meta), depois por confirmadas; sem meta vai para o fim. */
+export function rank<T extends RankEntry>(rows: T[]): (T & { position: number | null })[] {
+  const withGoal = rows.filter((r) => r.target !== null && r.target > 0)
+    .sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0) || b.confirmed - a.confirmed || a.name.localeCompare(b.name, 'pt-BR'));
+  const without = rows.filter((r) => !(r.target !== null && r.target > 0)).sort((a, b) => b.confirmed - a.confirmed || a.name.localeCompare(b.name, 'pt-BR'));
+  let pos = 0;
+  let last: string | null = null;
+  return [
+    ...withGoal.map((r, i) => {
+      const key = `${r.percent}|${r.confirmed}`;
+      if (key !== last) pos = i + 1; // empate divide a posição
+      last = key;
+      return { ...r, position: pos };
+    }),
+    ...without.map((r) => ({ ...r, position: null })),
+  ];
 }
 
 /** Conciliação: a soma das metas individuais bate com a institucional? */

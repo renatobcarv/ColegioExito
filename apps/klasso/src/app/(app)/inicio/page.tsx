@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { contexto, veEquipe } from '@/server/session';
-import { comissaoPropria, listarMatriculas, mesValido, pendenciasMinhas, progressoIndividual, progressoInstitucional } from '@/server/queries';
+import { comissaoPropria, hojeNoMes, listarMatriculas, mesAtual, mesValido, pendenciasMinhas, progressoIndividual, progressoInstitucional } from '@/server/queries';
+import { curve } from '@/domain/goals';
+import { monthDays } from '@/domain/dates';
+import { MonthChart } from '@/components/MonthChart';
+import { MetasProduto } from '@/components/Ranking';
 import { GoalHero, WeekDay } from '@/components/GoalHero';
 import { Empty, Flash, StatusBadge, Track, brl, dataHora, nomeMes, num } from '@/components/ui';
 
@@ -36,7 +40,16 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<R
       {principal?.progresso ? (
         <>
           <GoalHero titulo={ehVendedor ? 'Minha meta mensal' : 'Meta mensal institucional'} p={principal.progresso} mesRotulo={nomeMes(mes)} />
-          <WeekDay p={principal.progresso} />
+          {mes === mesAtual() && <WeekDay p={principal.progresso} />}
+          <MetasProduto produtos={principal.produtos} />
+          <section className="card">
+            <MonthChart
+              titulo={`Realizado × plano em ${nomeMes(mes).toLowerCase()}`}
+              pontos={curve(principal.progresso, monthDays(mes), hojeNoMes(mes))}
+              meta={principal.progresso.target}
+              hoje={hojeNoMes(mes)}
+            />
+          </section>
           {principal.diasDefinidos === 0 && (
             <div className="alert alert--warn" role="status">Seu calendário deste mês ainda não tem dias de trabalho. A gestão precisa criá-lo em Metas e calendário.</div>
           )}
