@@ -28,17 +28,17 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
     <div className="login">
       <section className="login__art" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/klasso-dark.svg" alt="" width={180} height={46} style={{ width: 180, height: 'auto' }} />
+        <img src="/brand/tecmais-dark.png" alt="" width={900} height={240} style={{ width: 220, height: 'auto' }} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ill" src="/illustrations/login.svg" alt="" width={420} height={300} />
-        <p className="small">TEC Mais Valparaíso de Goiás · ambiente do Colégio Êxito</p>
+        <p className="small">TEC Mais Valparaíso de Goiás</p>
       </section>
       <section className="login__form">
         <div className="login__card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/klasso-light.svg" alt="Klasso" width={150} height={38} style={{ width: 150, height: 'auto' }} />
+          <img src="/brand/tecmais-light.png" alt="TEC Mais Cursos Técnicos" width={900} height={240} style={{ width: 180, height: 'auto' }} />
           <div>
-            <h1>Entrar no Klasso</h1>
+            <h1>Gestão comercial</h1>
             <p className="muted small">Gestão de metas e matrículas da TEC Mais Valparaíso / GO.</p>
           </div>
           <Flash erro={sp.erro ? ERROS[sp.erro] ?? sp.erro : undefined} />

@@ -1,9 +1,10 @@
 import type { Progress } from '@/domain/goals';
-import { Icon, Track, num, STATUS_META } from './ui';
+import { Icon, Track, num, statusDe } from './ui';
 
 /** Meta mensal: elemento dominante da tela. */
 export function GoalHero({ titulo, p, mesRotulo }: { titulo: string; p: Progress; mesRotulo: string }) {
-  const st = STATUS_META[p.status]!;
+  const st = statusDe(p);
+  const encerrado = p.remainingDays === 0 && p.totalDays > 0;
   const atingida = p.status === 'atingida' || p.status === 'superada';
   return (
     <section className="card hero" aria-labelledby="meta-mensal">
@@ -17,21 +18,23 @@ export function GoalHero({ titulo, p, mesRotulo }: { titulo: string; p: Progress
           <span className="badge">{st.rotulo}{p.exceededBy > 0 ? ` · +${p.exceededBy}` : ''}</span>
         </div>
         <div className="pace" aria-label="Ritmo necessário">
-          <small>Ritmo necessário</small>
-          <strong className="num">{p.requiredPace === null ? '—' : `${num(p.requiredPace)}/dia`}</strong>
+          <small>{encerrado ? 'Resultado do mês' : 'Ritmo necessário'}</small>
+          <strong className="num">{encerrado ? `${num(p.percent)}%` : p.requiredPace === null ? '—' : `${num(p.requiredPace)}/dia`}</strong>
           <small>
-            {p.requiredPace === null
-              ? 'Não há dias disponíveis no calendário'
-              : `Plano original: ${p.originalPace === null ? '—' : num(p.originalPace)}/dia`}
+            {encerrado
+              ? `Média de ${num(p.confirmed / p.totalDays)}/dia em ${p.totalDays} dias`
+              : p.requiredPace === null
+                ? 'Não há dias de trabalho no calendário'
+                : `Plano original: ${p.originalPace === null ? '—' : num(p.originalPace)}/dia`}
           </small>
         </div>
       </div>
       <Track value={p.confirmed} max={p.target} label={`${p.confirmed} de ${p.target} matrículas`} ok={atingida} />
       <div className="hero__facts">
         <span><b className="num">{p.remaining}</b> restantes</span>
-        <span><b className="num">{p.remainingDays}</b> de {p.totalDays} dias disponíveis pela frente</span>
+        <span>{encerrado ? <>Mês encerrado · <b className="num">{p.totalDays}</b> dias de trabalho</> : <><b className="num">{p.remainingDays}</b> de {p.totalDays} dias disponíveis pela frente</>}</span>
         <span>
-          {p.gap >= 0 ? <><b className="num">+{p.gap}</b> à frente do plano</> : <><b className="num">{p.gap}</b> atrás do plano</>}
+          {p.gap >= 0 ? <><b className="num">+{p.gap}</b> {encerrado ? 'acima' : 'à frente'} do plano</> : <><b className="num">{p.gap}</b> {encerrado ? 'abaixo' : 'atrás'} do plano</>}
           <span className="sr"> (planejado até ontem: {p.plannedToDate})</span>
         </span>
         <span><b className="num">{num(p.percent)}%</b> da meta</span>

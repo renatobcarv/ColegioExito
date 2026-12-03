@@ -6,13 +6,13 @@ Data: 01/12/2026 (atualizado com a decisão de domínio e Supabase compartilhado
 
 | Comando | Resultado |
 | --- | --- |
-| `npm run db:local` | Banco recriado: 4 migrations + seed fictício, sem erros. Migrations rodadas 2× seguidas sem erro (idempotentes). |
-| `npm run test` | **47/47** passando (22 metas, 9 finanças, 16 regras de banco), com o app conectado como `klasso_app`; repetível sem recriar o banco |
+| `npm run db:local` | Banco recriado: 5 migrations + seed fictício, sem erros. Migrations rodadas 2× seguidas sem erro (idempotentes). |
+| `npm run test` | **51/51** passando (24 metas, 9 finanças, 18 regras de banco, incluindo meta por produto e agregado sem dados pessoais), com o app conectado como `klasso_app`; repetível sem recriar o banco |
 | `npm run typecheck` | Sem erros |
-| `npm run build` | Build de produção ok (8 rotas) |
-| `npm run test:e2e` | **8/8** passando (fluxo crítico no navegador contra `next start`) |
+| `npm run build` | Build de produção ok (inclui `/tv`) |
+| `npm run test:e2e` | **10/10** passando (fluxo crítico + meta por produto, gráfico, ranking, TV e bloqueio da TV para matriculador) |
 | `npm run build` na raiz (site Astro) | 0 erros: o site não foi afetado |
-| Larguras 390 / 768 / 1366 px | Sem rolagem horizontal em Visão geral, Gestão, Matrículas e Metas; sem erros de JavaScript no console |
+| Larguras 390 / 768 / 1366 px | Sem rolagem horizontal em Visão geral, Gestão, Matrículas, Metas e TV; TV conferida em 1920×1080; sem erros de JavaScript no console |
 
 ## Critérios de aceitação do prompt mestre
 

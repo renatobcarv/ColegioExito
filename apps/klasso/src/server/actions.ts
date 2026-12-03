@@ -136,8 +136,9 @@ export async function definirMeta(form: FormData) {
   if (!meta.success) voltar('/metas', 'erro', 'A meta precisa ser um número inteiro maior ou igual a zero.', { mes });
   const justificativa = String(form.get('justificativa') ?? '').trim() || null;
   const memberId = membro === '' ? null : uuid.parse(membro);
+  const produto = z.enum(['tecnico', 'rapido', '']).catch('').parse(String(form.get('produto') ?? '')) || null;
   await executar('/metas', () =>
-    asUser(ctx.userId, (tx) => tx`select klasso.definir_meta(${ctx.membro.branch_id}, ${memberId}, ${mes + '-01'}::date, ${meta.data}, ${justificativa})`),
+    asUser(ctx.userId, (tx) => tx`select klasso.definir_meta(${ctx.membro.branch_id}, ${memberId}, ${mes + '-01'}::date, ${meta.data}, ${justificativa}, ${produto}::klasso.produto)`),
     { mes },
   );
   revalidatePath('/', 'layout');

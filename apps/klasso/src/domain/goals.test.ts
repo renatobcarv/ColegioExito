@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, monthDays, weekday } from './dates';
-import { distribute, progress, reconcile, weekly } from './goals';
+import { curve, distribute, progress, rank, reconcile, weekly } from './goals';
 
 /** 20 dias úteis de segunda a sexta a partir de 2026-12-01 (terça). */
 function businessDays(start: string, n: number) {
@@ -140,5 +140,33 @@ describe('conciliação institucional', () => {
   it('alerta quando a soma individual diverge da institucional', () => {
     expect(reconcile(100, [40, 30, 30]).matches).toBe(true);
     expect(reconcile(100, [40, 30, 20])).toMatchObject({ matches: false, difference: -10 });
+  });
+});
+
+describe('curva do mês', () => {
+  it('plano acumulado chega à meta no último dia útil e o realizado para em hoje', () => {
+    const dias = monthDays('2026-12');
+    const uteis = dias.filter((d) => ![0, 6].includes(weekday(d)));
+    const p = progress({ target: 40, availableDays: uteis, confirmedByDay: { '2026-12-01': 2, '2026-12-03': 3 }, today: '2026-12-04' });
+    const c = curve(p, dias, '2026-12-04');
+    expect(c).toHaveLength(31);
+    expect(c.at(-1)!.plan).toBe(40);
+    expect(c.find((x) => x.date === '2026-12-03')!.actual).toBe(5);
+    expect(c.find((x) => x.date === '2026-12-04')!.actual).toBe(5);
+    expect(c.find((x) => x.date === '2026-12-05')!.actual).toBeNull();
+    // sábado não soma plano
+    expect(c.find((x) => x.date === '2026-12-05')!.plan).toBe(c.find((x) => x.date === '2026-12-04')!.plan);
+  });
+});
+
+describe('ranking', () => {
+  it('ordena por % da meta, empate divide a posição e sem meta vai para o fim', () => {
+    const r = rank([
+      { id: 'a', name: 'Ana', target: 40, confirmed: 20, percent: 50, status: 'em_andamento' },
+      { id: 'b', name: 'Bruno', target: 20, confirmed: 15, percent: 75, status: 'em_andamento' },
+      { id: 'c', name: 'Carla', target: 40, confirmed: 20, percent: 50, status: 'em_andamento' },
+      { id: 'd', name: 'Davi', target: null, confirmed: 9, percent: null, status: null },
+    ]);
+    expect(r.map((x) => [x.id, x.position])).toEqual([['b', 1], ['a', 2], ['c', 2], ['d', null]]);
   });
 });

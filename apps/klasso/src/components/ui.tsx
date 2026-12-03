@@ -70,6 +70,14 @@ export function Empty({ img = 'no-results', titulo, children }: { img?: string; 
   );
 }
 
+/** Rótulo do status considerando o contexto: sem dias porque o mês acabou ≠ sem dias no calendário. */
+export function statusDe(p: { status: string; totalDays: number; remainingDays: number }) {
+  if (p.status === 'sem_dias_restantes') {
+    return p.totalDays > 0 ? { rotulo: 'Mês encerrado abaixo da meta', tom: 'neutral' } : { rotulo: 'Sem dias no calendário', tom: 'warn' };
+  }
+  return STATUS_META[p.status]!;
+}
+
 export const STATUS_META: Record<string, { rotulo: string; tom: string }> = {
   sem_meta: { rotulo: 'Sem meta', tom: 'neutral' },
   em_andamento: { rotulo: 'Em andamento', tom: 'info' },

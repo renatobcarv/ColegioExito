@@ -1,9 +1,13 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { contexto, veEquipe, veFinanceiro } from '@/server/session';
-import { membrosDaUnidade, mesValido, painelGestao } from '@/server/queries';
+import { hojeNoMes, membrosDaUnidade, mesValido, painelGestao } from '@/server/queries';
+import { curve } from '@/domain/goals';
+import { monthDays } from '@/domain/dates';
+import { MonthChart } from '@/components/MonthChart';
+import { MetasProduto, Ranking } from '@/components/Ranking';
 import { GoalHero } from '@/components/GoalHero';
-import { Empty, Flash, Track, brl, nomeMes, num, STATUS_META } from '@/components/ui';
+import { Empty, Flash, Track, brl, nomeMes, num, statusDe } from '@/components/ui';
 
 export const metadata = { title: 'Gestão da equipe' };
 
@@ -29,7 +33,10 @@ export default async function Gestao({ searchParams }: { searchParams: Promise<R
     <div className="stack">
       <header className="page-head">
         <div><p className="eyebrow">Operação comercial · {nomeMes(d.mes)}</p><h1>Gestão da equipe</h1></div>
-        {ctx.membro.dados_sinteticos && <span className="demo">Dados fictícios de demonstração</span>}
+        <div className="inline-form">
+          {ctx.membro.dados_sinteticos && <span className="demo">Dados fictícios de demonstração</span>}
+          <Link className="btn btn--ghost" href="/tv" target="_blank" rel="noopener">Abrir painel para TV</Link>
+        </div>
       </header>
       <Flash ok={sp.ok} erro={sp.erro} />
 
@@ -53,6 +60,18 @@ export default async function Gestao({ searchParams }: { searchParams: Promise<R
       ) : (
         <section className="card"><Empty img="welcome" titulo="Meta institucional do mês não definida"><Link href={`/metas?mes=${d.mes}`}>Definir em Metas e calendário</Link></Empty></section>
       )}
+      <MetasProduto produtos={d.produtos} />
+      {d.institucional && (
+        <div className="grid grid--chart">
+          <section className="card">
+            <MonthChart titulo={temFiltro ? 'Realizado × plano · visão filtrada' : 'Realizado × plano da unidade'} pontos={curve(d.institucional, monthDays(d.mes), hojeNoMes(d.mes))} meta={d.institucional.target} hoje={hojeNoMes(d.mes)} />
+          </section>
+          <section className="card" aria-labelledby="rk">
+            <div className="card__head"><h2 id="rk">Ranking do mês</h2><span className="small muted">por % da meta</span></div>
+            <Ranking linhas={d.linhas.map((l) => ({ id: l.id, nome: l.nome, meta: l.meta, progresso: l.progresso, confirmadas: l.presencial + l.remoto }))} />
+          </section>
+        </div>
+      )}
       {d.conciliacao && !d.conciliacao.matches && (
         <div className="alert alert--warn" role="status">
           A soma das metas individuais ({d.conciliacao.sumIndividual}) {d.conciliacao.difference > 0 ? 'passa' : 'fica abaixo'} da meta institucional ({d.conciliacao.institutional}) em {Math.abs(d.conciliacao.difference)}. Revise em Metas e calendário.
@@ -70,11 +89,11 @@ export default async function Gestao({ searchParams }: { searchParams: Promise<R
                   const p = l.progresso;
                   return (
                     <tr key={l.id}>
-                      <td><Link href={drill({ membro: l.id })}><strong>{l.nome}</strong></Link>{p && <><br /><span className={`badge badge--${STATUS_META[p.status]!.tom}`}>{STATUS_META[p.status]!.rotulo}</span></>}</td>
+                      <td><Link href={drill({ membro: l.id })}><strong>{l.nome}</strong></Link>{p && <><br /><span className={`badge badge--${statusDe(p).tom}`}>{statusDe(p).rotulo}</span></>}</td>
                       <td className="r num"><strong>{p?.confirmed ?? l.presencial + l.remoto}</strong> / {l.meta ?? '—'}</td>
                       <td>{p ? <><span className="mini-track" aria-hidden="true"><i style={{ width: `${Math.min(100, p.percent)}%` }} /></span><span className="num small">{num(p.percent)}%</span></> : <span className="small muted">sem meta</span>}</td>
                       <td className="r num">{p?.remaining ?? '—'}</td>
-                      <td className="r num">{p ? (p.requiredPace === null ? 'sem dias' : `${num(p.requiredPace)}/dia`) : '—'}<br /><span className="small muted">{p ? `${p.remainingDays} dias` : ''}</span></td>
+                      <td className="r num">{p ? (p.remainingDays === 0 ? (p.totalDays > 0 ? 'encerrado' : 'sem calendário') : `${num(p.requiredPace ?? 0)}/dia`) : '—'}<br /><span className="small muted">{p && p.remainingDays > 0 ? `${p.remainingDays} dias` : ''}</span></td>
                       <td className="r num">{p ? (p.gap >= 0 ? `+${p.gap}` : p.gap) : '—'}</td>
                       <td className="r num">{l.presencial} / {l.remoto}</td>
                       <td className="r num">{l.pendentes}</td>

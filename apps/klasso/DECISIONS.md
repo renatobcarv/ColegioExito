@@ -33,6 +33,10 @@ Registro das decisões técnicas tomadas na implementação e do que **depende d
 | D15 | Webhook Asaas: token no cabeçalho `asaas-access-token`, comparação em tempo constante; ID do evento e ID do pagamento únicos; pagamento leva a matrícula para **validação** (não confirma sozinho) | Idempotência e conciliação; a confirmação final continua humana até a regra P5. |
 | D16 | Estilo em **CSS próprio com os tokens do kit**, sem Tailwind/shadcn | Menos dependências e controle fino do visual do kit; a especificação permite “reutilizar o stack compatível”. Pode migrar depois sem mudar regras. |
 | D18 | Com o Supabase compartilhado, o app conecta como **`klasso_app`** (NOINHERIT): sem papel assumido não lê nada; só assume `authenticated` (RLS) e executa as funções de webhook. O schema `klasso` **não** é exposto na API pública | O mesmo projeto guarda o cofre de senhas e os cadastros do site: um vazamento da conexão do Klasso não pode abrir o resto. Testado em `regras.test.ts`. |
+| D19 | Ranking mostra só contagens e % da meta (sem valores nem comissões); matriculador não vê o ranking nem a TV | Motiva sem expor remuneração alheia. |
+| D20 | Painel de TV (`/tv`) exige login de gestão/coordenação e mostra só primeiro nome do matriculador, curso e horário | A TV fica em área comum: nada de dados de alunos ou dinheiro na tela. |
+| D21 | Meta por produto é opcional e independente da meta geral (mesma regra de versão com justificativa) | A unidade pode cobrar técnicos e rápidos separadamente sem mexer na meta principal. |
+| D22 | Marca **white label**: a interface é TEC Mais (logo e cores da TEC Mais); Klasso aparece só como “Desenvolvido por Klasso” | Pedido da gestão: o sistema é da TEC Mais; Klasso é o fornecedor. Paleta dos gráficos revalidada com o azul TEC Mais (claro `#2E44D8`, escuro `#8190FF`). |
 | D17 | Navegação mostra **só os módulos que existem**. Leads/pipeline, turmas, financeiro detalhado, expedientes e relatórios ainda não aparecem | Não fingir funcionalidade pronta. |
 
 ## 3. Pendências que precisam de decisão (não inventadas)

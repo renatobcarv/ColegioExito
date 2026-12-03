@@ -17,8 +17,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="side">
         <div className="side__brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/klasso-dark.svg" alt="Klasso" width={250} height={64} />
-          <p className="side__unit">TEC Mais · Valparaíso / GO</p>
+          <img src="/brand/tecmais-dark.png" alt="TEC Mais Cursos Técnicos" width={900} height={240} />
+          <p className="side__unit">Gestão comercial · Valparaíso / GO</p>
         </div>
         <Nav itens={itens} />
         <div className="side__foot">
@@ -27,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <span>{PAPEL_ROTULO[membro.papel]} · {membro.unidade}</span>
           </div>
           <form action={sair}><button type="submit">Sair</button></form>
+          <p className="side__credit">Desenvolvido por Klasso</p>
         </div>
       </aside>
       <main className="main" id="conteudo">{children}</main>
