@@ -52,7 +52,6 @@ function erro(msg: string, el?: HTMLElement | null) {
 function validar(etapa: number): boolean {
   erro('');
   if (etapa === 1) {
-    if (!val('curso')) return erro('Escolha o curso de interesse.', campo('curso')), false;
     if (val('nome').split(/\s+/).filter(Boolean).length < 2) return erro('Digite o nome completo (nome e sobrenome).', campo('nome')), false;
     if (val('cpf') && !cpfValido(val('cpf'))) return erro('Esse CPF não parece correto. Confira os números ou deixe em branco.', campo('cpf')), false;
     if (val('nascimento') && !dataISO(val('nascimento'))) return erro('Data de nascimento inválida. Use DD/MM/AAAA.', campo('nascimento')), false;
@@ -95,13 +94,17 @@ form.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && atual < 3) { e.preventDefault(); irPara(atual + 1); }
 });
 
-// curso já escolhido pelo link (?curso=enfermagem)
-const pre = new URLSearchParams(location.search).get('curso');
+// curso vindo do link (?curso=injetaveis); o campo não aparece para o aluno
+const SEM_CURSO = 'Não informado';
+const pre = new URLSearchParams(location.search).get('curso')?.toLowerCase();
 if (pre) {
-  const sel = campo<HTMLSelectElement>('curso');
-  const opt = [...sel.options].find((o) => o.dataset.slug === pre || o.value.toLowerCase() === pre.toLowerCase());
-  if (opt) sel.value = opt.value;
+  const h = campo<HTMLInputElement>('curso');
+  let mapa: Record<string, string> = {};
+  try { mapa = JSON.parse(h.dataset.cursos || '{}'); } catch { /* sem mapa */ }
+  const nome = mapa[pre] ?? Object.values(mapa).find((n) => n.toLowerCase() === pre);
+  if (nome) h.value = nome;
 }
+const comCurso = (c: string) => c && c !== SEM_CURSO;
 
 // ---------------------------------------------------------------- sem número
 const semNumero = document.getElementById('semNumero') as HTMLInputElement;
@@ -180,7 +183,7 @@ function textoCompleto(p: ReturnType<typeof dados>) {
   const l = (k: string, v: string) => `${k}: ${v || '-'}`;
   return [
     '*NOVO CADASTRO - TEC MAIS*', '',
-    l('Curso', p.curso), '', '*Dados pessoais*',
+    ...(comCurso(p.curso) ? [l('Curso', p.curso), ''] : []), '*Dados pessoais*',
     l('Nome', p.nome), l('CPF', MASK.cpf(p.cpf)), l('Nascimento', val('nascimento')), l('Nome da mãe', p.nome_mae),
     l('Gênero', p.genero), l('Estado civil', p.estado_civil), l('Grau de instrução', p.grau_instrucao),
     l('Natural de', [p.cidade_natal, p.estado_natal].filter(Boolean).join(' - ')), '', '*Endereço*',
@@ -197,8 +200,9 @@ function concluir(p: ReturnType<typeof dados>, pendente = false) {
   const done = document.getElementById('cadDone')!;
   document.getElementById('doneNome')!.textContent = p.nome.split(' ')[0];
   document.getElementById('doneCurso')!.textContent = p.curso;
+  document.getElementById('doneCursoW')!.hidden = !comCurso(p.curso);
   const wa = document.getElementById('doneWa') as HTMLAnchorElement;
-  wa.href = pendente ? linkWa(textoCompleto(p)) : linkWa(`Olá! Acabei de fazer meu cadastro no site para ${p.curso}. Meu nome é ${p.nome}.`);
+  wa.href = pendente ? linkWa(textoCompleto(p)) : linkWa(`Olá! Acabei de fazer meu cadastro no site${comCurso(p.curso) ? ` para ${p.curso}` : ''}. Meu nome é ${p.nome}.`);
   if (pendente) {
     done.querySelector('h2')!.textContent = `Falta 1 toque, ${p.nome.split(' ')[0]}!`;
     done.querySelector('p')!.textContent = 'Toque no botão abaixo para enviar seu cadastro pelo WhatsApp da TEC Mais. A mensagem já vai pronta, é só enviar.';
