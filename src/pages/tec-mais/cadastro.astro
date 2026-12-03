@@ -2,7 +2,8 @@
 // Cadastro de estudante TEC Mais (substitui o cadastro antigo que só mandava WhatsApp).
 // Grava no Supabase pela função tec_cadastrar() (supabase/migrations/0005_cadastros.sql) e a equipe
 // vê tudo em /admin/cadastros. Sem Supabase configurado, cai no envio por WhatsApp, como antes.
-// Aceita ?curso=<slug> para já vir com o curso escolhido (ex.: /tec-mais/cadastro?curso=enfermagem).
+// Não pergunta o curso. Um link com ?curso=<slug> (ex.: /tec-mais/cadastro?curso=injetaveis) grava o curso sem mostrar;
+// sem ele, o cadastro entra como "Não informado" e a equipe define o curso no atendimento.
 // Página só da TEC Mais: sem menu, rodapé e marca do Colégio Êxito. Mantém o rastreamento (com consentimento).
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/geist';
@@ -97,15 +98,8 @@ const INSTRUCAO = ['Ensino Fundamental Incompleto', 'Ensino Fundamental Completo
           <legend class="disp">Dados pessoais</legend>
           <p class="cad__sub">Quem vai estudar com a gente.</p>
           <div class="cad__grid">
-            <label class="cad__f cad__f--full"><span>Curso de interesse <em>obrigatório</em></span>
-              <select name="curso" required>
-                <option value="">Selecione o curso</option>
-                {cursos.map((g) => (
-                  <optgroup label={g.grupo}>{g.itens.map((c) => <option value={c.nome} data-slug={c.slug}>{c.nome}</option>)}</optgroup>
-                ))}
-                <option value="Ainda não sei, quero orientação">Ainda não sei, quero orientação</option>
-              </select>
-            </label>
+            <!-- o curso não é perguntado: vem do link (?curso=injetaveis) ou fica "Não informado" -->
+            <input type="hidden" name="curso" value="Não informado" data-cursos={JSON.stringify(Object.fromEntries(cursos.flatMap((g) => g.itens.map((c) => [c.slug, c.nome]))))} />
             <label class="cad__f cad__f--full"><span>Nome completo <em>obrigatório</em></span>
               <input name="nome" required autocomplete="name" placeholder="Digite o nome completo" maxlength="150" />
             </label>
@@ -212,7 +206,7 @@ const INSTRUCAO = ['Ensino Fundamental Incompleto', 'Ensino Fundamental Completo
         <div class="cad__done" id="cadDone" hidden tabindex="-1">
           <span class="cad__done-i"><Icon name="check" size={34} /></span>
           <h2 class="disp">Cadastro enviado, <span id="doneNome"></span>!</h2>
-          <p>A equipe da TEC Mais recebeu seus dados e vai te chamar no WhatsApp para confirmar a vaga em <strong id="doneCurso"></strong>.</p>
+          <p>A equipe da TEC Mais recebeu seus dados e vai te chamar no WhatsApp para confirmar a sua vaga<span id="doneCursoW" hidden> em <strong id="doneCurso"></strong></span>.</p>
           <a class="cad__wa" id="doneWa" href={waLink(f.contact.whatsapp)} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />Quero falar agora no WhatsApp</a>
           <p class="cad__small">Lembrete: na matrícula você ganha o Kit do Estudante (mochila, apostilas, uniforme, garrafinha e pulseiras).</p>
         </div>

@@ -31,7 +31,7 @@ const cpf = (d?: string | null) => (d && d.length === 11 ? `${d.slice(0, 3)}.${d
 const cep = (d?: string | null) => (d && d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : d ?? '');
 const nasc = (d?: string | null) => (d ? fmtDia.format(new Date(`${d}T00:00:00Z`)) : '');
 const idade = (d?: string | null) => { if (!d) return ''; const n = new Date(`${d}T12:00:00`); const h = new Date(); let a = h.getFullYear() - n.getFullYear(); if (h < new Date(h.getFullYear(), n.getMonth(), n.getDate())) a--; return `${a} anos`; };
-const waLink = (c: Cad) => `https://wa.me/55${c.celular}?text=${encodeURIComponent(`Olá, ${c.nome.split(' ')[0]}! Aqui é da TEC Mais. Recebemos seu cadastro para ${c.curso} e queremos te ajudar a garantir sua vaga.`)}`;
+const waLink = (c: Cad) => `https://wa.me/55${c.celular}?text=${encodeURIComponent(`Olá, ${c.nome.split(' ')[0]}! Aqui é da TEC Mais. Recebemos seu cadastro${c.curso && c.curso !== 'Não informado' ? ` para ${c.curso}` : ''} e queremos te ajudar a garantir sua vaga.`)}`;
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', texto = ''): HTMLElementTagNameMap[K] {
