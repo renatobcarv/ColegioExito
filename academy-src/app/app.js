@@ -282,7 +282,7 @@
       (st === 'lock' ? '<a class="btn btn--or" target="_blank" rel="noopener" href="' + waLib(m) + '">Quero liberar este bônus<span class="btn__a">' + ic('chat') + '</span></a>' : '') + '</div></section>' + foot();
   }
 
-  var WIDE = { curriculo: 1, contatos: 1, materiais: 1, etapas: 1, regras: 1, onde: 1, mensagens: 1, antes: 1, entrevista: 1, perfil: 1, pecIntro: 1, pecFichas: 1, pecPrev: 1, rcpQuadro: 1, rcpFase: 1, rcpRec: 1, domSit: 1, curOnde: 1, curTexto: 1, curEntrev: 1 };
+  var WIDE = { curriculo: 1, contatos: 1, materiais: 1, etapas: 1, regras: 1, onde: 1, mensagens: 1, antes: 1, entrevista: 1, perfil: 1, pecIntro: 1, pecFichas: 1, pecPrev: 1, rcpQuadro: 1, rcpFase: 1, rcpRec: 1, domSit: 1, curOnde: 1, curTexto: 1, curEntrev: 1, colMat: 1, colTubos: 1, colPassos: 1, colErros: 1, colInter: 1 };
   function pageAula(a) {
     var m = a.mod, L = ACC(), idx = L.indexOf(a), prev = L[idx - 1], next = L[idx + 1], c = modCount(m);
     LS.set('tma-last', a.id);
@@ -398,6 +398,48 @@
     duvida: {
       html: function () {
         return '<section class="stop"><h2 class="disp">Parar nunca é erro.<br><span class="serif">Seguir na dúvida é.</span></h2><div class="stop__g">' + D.duvida.map(function (x, i) { return '<div class="stop__s"><b>' + (i + 1) + ' · ' + esc(x.t) + '</b><p>' + esc(x.d) + '</p></div>'; }).join('') + '</div></section>' + AVISO;
+      },
+    },
+
+    /* ----- Injetáveis · Bônus 4: coleta de sangue ----- */
+    colMat: {
+      html: function () {
+        return '<p class="lead">Separe tudo antes de chamar o paciente. Faltar um tubo no meio da coleta é motivo de nova punção.</p><div class="mats">' +
+          D.colMateriais.map(function (x, i) { return '<article class="card mat mat--' + TONES[i % 4] + '">' + art(x) + '<span class="num">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p></article>'; }).join('') + '</div>' + avisoCol();
+      },
+    },
+    colTubos: {
+      html: function () {
+        return '<p class="lead">O aditivo de um tubo pode contaminar o próximo. Por isso a ordem é sempre a mesma, de cima para baixo.</p><div class="printable"><ol class="tubes">' +
+          D.colTubos.map(function (x, i) {
+            var cap = x.cor2 ? 'background:linear-gradient(90deg,' + x.cor2 + ' 50%,' + x.cor + ' 50%)' : 'background:' + x.cor;
+            return '<li class="card tube"><span class="tube__n">' + (i + 1) + '</span><span class="tube__cap" style="' + cap + '" aria-hidden="true"></span><div class="tube__b"><h3>' + esc(x.n) + '</h3><small>Tampa ' + esc(x.tampa) + '</small><p>' + esc(x.uso) + '</p></div><div class="tube__i"><span class="k">Inverter</span><b>' + esc(x.inv) + '</b></div><p class="tube__d">' + ic('alert') + esc(x.dica) + '</p></li>';
+          }).join('') + '</ol><p class="note">' + esc(D.colTubosNota) + '</p></div>' +
+          '<div class="radd"><button class="btn btn--or btn--sm" type="button" onclick="print()">' + ic('download') + ' Imprimir ou salvar em PDF</button><span class="note">Cole no seu caderno ou salve no celular.</span></div>' + avisoCol();
+      },
+    },
+    colPassos: {
+      html: function () {
+        var st = LS.get('tma-coleta', {});
+        return '<p class="lead">Marque cada passo enquanto revisa. A técnica é a que você viu em sala e a que o protocolo do serviço define.</p><div class="card ckwrap" id="colck">' +
+          D.colPassos.map(function (x, i) { return '<label class="ck"><input type="checkbox" data-k="p' + i + '"' + (st['p' + i] ? ' checked' : '') + '><span class="bx">' + ic('check') + '</span><span><b>' + (i + 1) + '. ' + esc(x.t) + '</b> ' + esc(x.d) + '</span></label>'; }).join('') + '</div>' +
+          '<h3 class="subh">Onde puncionar: a dobra do cotovelo</h3><div class="flow flow--3">' + D.colVeias.map(function (x, i) { return '<article class="card flow__s"><b>' + (i + 1) + '</b><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p></article>'; }).join('') + '</div>' +
+          '<article class="card box" style="margin-top:14px"><h3>Não puncione</h3><ul class="xs">' + D.colEvitar.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></article>' + avisoCol();
+      },
+      init: function () {
+        var st = LS.get('tma-coleta', {});
+        $('#colck').addEventListener('change', function (e) { st[e.target.dataset.k] = e.target.checked; LS.set('tma-coleta', st); });
+      },
+    },
+    colErros: {
+      html: function () {
+        return alertBox('', 'Hemólise:', esc(D.colHemolise), 'droplet') + '<p class="lead" style="margin-top:14px">Troque o hábito da esquerda pelo da direita.</p><div class="evs">' + D.colErros.map(function (e) { return '<article class="ev"><div class="ev__no"><span class="tag tag--no">Evite</span><span>' + esc(e[0]) + '</span></div><span class="ev__ar" aria-hidden="true">' + ic('right') + '</span><div class="ev__yes"><span class="tag tag--yes">Faça</span><span>' + esc(e[1]) + '</span></div></article>'; }).join('') + '</div>' + avisoCol();
+      },
+    },
+    colInter: {
+      html: function () {
+        return '<p class="lead">Na dúvida, pare. Soltar o garrote e retirar a agulha resolve a maioria das situações.</p><div class="sits">' +
+          D.colInter.map(function (x) { return '<article class="card sit pet--' + x.c + '"><div class="pet__h">' + art(x) + '<div><h3>' + esc(x.t) + '</h3></div></div><div class="sit__do"><span class="tag tag--yes">O que fazer</span><p>' + esc(x.fazer) + '</p></div></article>'; }).join('') + '</div>' + avisoCol();
       },
     },
 
@@ -727,6 +769,7 @@
       }).join('') + '</nav>' : '') + '</section>';
   }
 
+  function avisoCol() { return alertBox('rd', 'Revisão de estudo, não habilitação.', esc(D.colLegal || '')); }
   function avisoAph() { return '<p class="note prod__av">' + ic('alert') + 'Conteúdo educativo. Não substitui atendimento médico. Em emergência, ligue 192.</p>'; }
   function phones(list) { return list.map(function (x) { return '<a class="tel" href="tel:' + x.n.replace(/\D/g, '') + '"><b>' + esc(x.n) + '</b><span>' + esc(x.t) + '</span></a>'; }).join(''); }
   function baixarCard() {
