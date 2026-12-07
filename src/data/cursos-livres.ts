@@ -70,7 +70,7 @@ export const cursosLivres: CursoLivre[] = [
       { titulo: 'Prática com simuladores', texto: 'Kit completo de materiais e simuladores para o treino prático, sem custo adicional.', icone: 'tool' },
       { titulo: 'Lanche durante o intervalo', texto: 'Um lanche especial no intervalo, para recarregar as energias antes da prática.', icone: 'heart' },
       { titulo: 'Mimo especial da turma', texto: 'Uma lembrancinha exclusiva TEC Mais, entregue no encerramento do dia.', icone: 'cap' },
-      { titulo: 'Acesso à TEC Mais Academy', texto: 'Login individual na plataforma exclusiva, com os 3 guias bônus do curso no celular.', icone: 'monitor' },
+      { titulo: 'Acesso à TEC Mais Academy', texto: 'Login individual na plataforma exclusiva, com os 4 guias bônus do curso no celular.', icone: 'monitor' },
     ],
     pratica: {
       intro: 'É aqui que o conteúdo sai do papel.',
@@ -94,6 +94,7 @@ export const cursosLivres: CursoLivre[] = [
       { titulo: 'Guia de Cálculo de Medicamentos', texto: 'Conversões, regra de três, reconstituição, diluição, gotejamento, UI e insulina, com exercícios e gabarito comentado. Mais as fórmulas da aula e o checklist de conferência.', libera: 'Liberado no fim do curso' },
       { titulo: 'Guia Visual da Prática', texto: 'Materiais, biossegurança, antes/durante/depois, erros de atenção e descarte, em pranchas visuais com pouco texto.', libera: 'Liberado no fim do curso' },
       { titulo: 'Guia de Oportunidades Profissionais', texto: 'Escolha sua trilha, monte o currículo, copie mensagens prontas e siga um plano de 7 dias, com controle dos seus contatos.', libera: 'Liberado no fim do curso' },
+      { titulo: 'Guia de Coleta de Sangue', texto: 'Materiais, ordem dos tubos com as cores para imprimir, passo a passo da punção, o que estraga a amostra e o que fazer nas intercorrências.', libera: 'Liberado no fim do curso' },
     ],
     telas: [
       { src: '/img/cursos/plataforma-inj-materiais.webp', alt: 'Tela do Guia Visual da Prática na TEC Mais Academy', legenda: 'Guia Visual: os materiais da aula em pranchas' },

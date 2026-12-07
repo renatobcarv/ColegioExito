@@ -6,7 +6,7 @@
 //   recebe as chaves dos módulos liberados para o e-mail dele (academy_acessos + RLS).
 // - Chaves no build: lidas do Supabase com a chave secreta (SUPABASE_SERVICE_ROLE_KEY ou SUPABASE_SECRET_KEY).
 //   Para testes locais: ACADEMY_KEYS_JSON='{"calculo":"<base64>", ...}'.
-// - Fotos: itens com "foto": "<busca>" ganham imagem. Primeiro procura uma foto própria em
+// - Fotos: itens com "foto": "<busca>" ganham imagem ("propria:<nome>" usa só a foto própria, nunca o banco aberto). Primeiro procura uma foto própria em
 //   academy-src/img/<slug>.(webp|jpg|png); se não houver, busca no Openverse (banco aberto de imagens
 //   Creative Commons, código no GitHub), só com licenças que permitem uso comercial, baixa e publica
 //   no próprio site com o crédito do autor. Sem foto, fica a ilustração.
@@ -67,9 +67,12 @@ async function makePhotos(out, src, logger) {
   let fromBank = 0, fromOwn = 0, missing = 0;
   async function resolve(q) {
     if (cache.has(q)) return cache.get(q);
-    const s = slug(q);
+    // "propria:<nome>" = só foto própria (academy-src/img/<nome>.webp|jpg|png); sem ela fica a ilustração, nunca o Openverse
+    const soPropria = q.startsWith('propria:');
+    const s = slug(soPropria ? q.slice(8) : q);
     const mine = own.find((f) => f.replace(/\.(webp|jpe?g|png)$/i, '') === s);
     let res = null;
+    if (!mine && soPropria) { missing++; cache.set(q, null); return null; }
     if (mine) {
       await copyFile(path.join(src, 'img', mine), path.join(dir, mine));
       res = { src: `img/${mine}`, credito: 'Imagem ilustrativa' }; fromOwn++;

@@ -1,0 +1,65 @@
+{
+  "colMateriais": [
+    { "t": "Tubos a vácuo", "il": "tubo", "d": "Cada cor de tampa tem um aditivo diferente. O pedido do exame diz qual tubo usar.", "foto": "propria:coleta-tubos" },
+    { "t": "Agulha de coleta e adaptador", "il": "adaptador", "d": "A agulha rosqueia no adaptador (canhão). O tubo entra pelo outro lado e o vácuo puxa o sangue.", "foto": "propria:coleta-agulha-adaptador" },
+    { "t": "Scalp (escalpe) de coleta", "il": "scalp", "d": "Para veias finas ou difíceis. Com ele, o primeiro tubo de coagulação vem depois de um tubo de descarte.", "foto": "propria:coleta-scalp" },
+    { "t": "Garrote", "il": "garrote", "d": "Faixa elástica de 7,5 a 10 cm acima do local. No máximo 1 minuto apertado.", "foto": "propria:coleta-garrote" },
+    { "t": "Álcool 70% e algodão ou gaze", "il": "alcool", "d": "Antissepsia em um sentido só. Espere secar sozinho antes de puncionar.", "foto": "propria:coleta-antissepsia" },
+    { "t": "Luvas de procedimento", "il": "luva", "d": "Calce na frente do paciente e troque a cada coleta.", "foto": "propria:coleta-luvas" },
+    { "t": "Etiquetas de identificação", "il": "etiqueta", "d": "Nome completo e data de nascimento. Etiquete os tubos na frente do paciente.", "foto": "propria:coleta-etiquetas" },
+    { "t": "Caixa de perfurocortante", "il": "caixa", "d": "Ao alcance da mão. A agulha vai direto para a caixa, sem reencapar.", "foto": "propria:coleta-descarte" }
+  ],
+  "colTubos": [
+    { "n": "Frascos de hemocultura", "tampa": "Frascos próprios", "cor": "#8C8C9A", "uso": "Pesquisa de bactérias no sangue (infecção).", "inv": "Conforme o fabricante", "dica": "Sempre os primeiros: evita contaminar a amostra." },
+    { "n": "Citrato de sódio", "tampa": "Azul-clara", "cor": "#7EC8FF", "uso": "Coagulação: TP/INR e TTPa.", "inv": "3 a 4 vezes", "dica": "Encha até a marca: a proporção sangue × citrato (9:1) muda o resultado." },
+    { "n": "Soro (com ou sem gel)", "tampa": "Vermelha ou amarela", "cor": "#F2C230", "cor2": "#E2324A", "uso": "Bioquímica, hormônios, sorologias.", "inv": "5 vezes", "dica": "Deixe coagular em pé antes de centrifugar." },
+    { "n": "Heparina", "tampa": "Verde", "cor": "#2ECC71", "uso": "Bioquímica em plasma, gasometria em seringa própria.", "inv": "8 a 10 vezes", "dica": "Homogeneize logo após encher." },
+    { "n": "EDTA", "tampa": "Roxa (lilás)", "cor": "#9B59D0", "uso": "Hemograma, hemoglobina glicada, tipagem.", "inv": "8 a 10 vezes", "dica": "Inverter, nunca sacudir: sacudir causa hemólise." },
+    { "n": "Fluoreto", "tampa": "Cinza", "cor": "#A7A9B4", "uso": "Glicose e lactato.", "inv": "8 a 10 vezes", "dica": "O fluoreto segura a glicose: sem ele, ela cai com o tempo." }
+  ],
+  "colTubosNota": "Ordem de coleta recomendada pela SBPC/ML e pela CLSI (GP41) para o sistema a vácuo. Siga sempre o protocolo do laboratório e as instruções do fabricante dos tubos.",
+  "colPassos": [
+    { "t": "Confira o pedido", "d": "Exames solicitados, tubos necessários, jejum ou horário exigido." },
+    { "t": "Identifique o paciente", "d": "Peça o nome completo e a data de nascimento e confira com o pedido. Pergunte sobre alergia ao látex e se já passou mal em coletas." },
+    { "t": "Prepare o material", "d": "Tubos na ordem certa, etiquetas, agulha, adaptador, garrote, gaze e caixa de descarte ao alcance." },
+    { "t": "Higienize as mãos e calce luvas", "d": "Na frente do paciente." },
+    { "t": "Escolha a veia", "d": "Braço estendido. Garrote 7,5 a 10 cm acima. Palpe: a veia boa é macia e volta ao ser pressionada." },
+    { "t": "Faça a antissepsia", "d": "Álcool 70% no local, deixe secar sozinho e não toque mais." },
+    { "t": "Puncione", "d": "Pele esticada abaixo do local, bisel para cima, ângulo de 15° a 30°, na direção da veia." },
+    { "t": "Encha os tubos na ordem", "d": "Solte o garrote assim que o sangue fluir no primeiro tubo. Homogeneíze cada tubo por inversão assim que sair." },
+    { "t": "Retire e comprima", "d": "Retire o último tubo, depois a agulha. Gaze no local com pressão, braço estendido, sem dobrar." },
+    { "t": "Descarte e identifique", "d": "Agulha direto na caixa, com o dispositivo de segurança ativado. Etiquete os tubos na frente do paciente e confira de novo." }
+  ],
+  "colVeias": [
+    { "t": "1ª escolha · cubital mediana", "d": "No meio da dobra do cotovelo. Mais fixa, mais calibrosa e a menos dolorosa." },
+    { "t": "2ª escolha · cefálica", "d": "Do lado do polegar. Boa alternativa, um pouco mais móvel." },
+    { "t": "Última opção · basílica", "d": "Do lado do dedo mínimo. Fica perto de artéria e nervo: mais risco de lesão e hematoma." }
+  ],
+  "colEvitar": [
+    "Braço com fístula para hemodiálise",
+    "Lado de mastectomia (retirada de linfonodos)",
+    "Braço com soro ou medicação correndo na veia",
+    "Hematoma, cicatriz, queimadura ou inchaço no local"
+  ],
+  "colErros": [
+    ["Garrote apertado por mais de 1 minuto", "Solte assim que o sangue fluir no primeiro tubo"],
+    ["Pedir para o paciente abrir e fechar a mão", "Mão fechada e parada, sem bombear"],
+    ["Puncionar com o álcool ainda molhado", "Esperar secar sozinho, sem soprar nem abanar"],
+    ["Sacudir o tubo para misturar", "Inverter devagar, o número de vezes da tampa"],
+    ["Encher o citrato abaixo da marca", "Encher até a marca e, com scalp, usar tubo de descarte antes"],
+    ["Fora da ordem dos tubos", "Seguir a ordem: o aditivo de um tubo contamina o seguinte"],
+    ["Etiquetar depois, longe do paciente", "Etiquetar na frente do paciente e conferir com ele"],
+    ["Pedir para dobrar o braço depois", "Braço estendido e pressão com gaze por 1 a 2 minutos"],
+    ["Agulha fina demais para o volume", "Usar o calibre indicado pelo protocolo para não hemolisar"]
+  ],
+  "colHemolise": "Hemólise é a quebra das hemácias dentro do tubo. A amostra fica avermelhada depois de centrifugada e altera exames como potássio, LDH e TGO. Muitas vezes a única solução é coletar de novo.",
+  "colInter": [
+    { "t": "Hematoma se formando", "il": "gota", "c": "orange", "fazer": "Solte o garrote, retire a agulha e comprima com gaze por mais tempo. Registre e oriente compressa fria nas primeiras horas, se o protocolo indicar." },
+    { "t": "Tontura ou desmaio", "il": "desmaio", "c": "blue", "fazer": "Interrompa: solte o garrote e retire a agulha. Proteja o paciente da queda, deite ou incline para frente e chame ajuda. Não ofereça nada até recuperar." },
+    { "t": "Sangue vermelho vivo e com pressão", "il": "pulso", "c": "red", "fazer": "Pode ser punção de artéria. Retire a agulha e comprima firme por pelo menos 5 minutos. Comunique o responsável." },
+    { "t": "Dor em choque ou formigamento", "il": "raio", "c": "violet", "fazer": "Pode ser nervo. Retire a agulha na hora, não insista no mesmo local e comunique o responsável." },
+    { "t": "Veia não aparece ou não flui", "il": "pessoa", "c": "teal", "fazer": "Não fique procurando com a agulha dentro do braço. Retire, avalie outro local e, após duas tentativas sem sucesso, passe para um colega mais experiente." },
+    { "t": "Acidente com a agulha", "il": "acidente", "c": "pink", "fazer": "Lave o local com água e sabão, sem espremer. Comunique o responsável na hora e procure atendimento para avaliar a profilaxia, de preferência nas primeiras 2 horas." }
+  ],
+  "colLegal": "Coleta de sangue é procedimento de profissionais legalmente habilitados, como técnicos e auxiliares de enfermagem, enfermeiros, técnicos em análises clínicas, biomédicos e farmacêuticos, conforme o conselho de cada profissão e o protocolo do serviço. Este bônus é revisão de estudo: não habilita para coletar."
+}
