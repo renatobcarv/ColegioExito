@@ -21,7 +21,7 @@ import Footer from '../components/Footer.astro';
 
 <Base>
   <Header />
-  <main id="conteudo">
+  <main id="conteudo" class="home-page">
     <Hero />
     <Bands />
     <Manifesto />
@@ -40,3 +40,18 @@ import Footer from '../components/Footer.astro';
   </main>
   <Footer cta={false} />
 </Base>
+
+<style>
+  .home-page :global(#metodologia) {
+    background: radial-gradient(ellipse at 90% 8%, rgba(30,139,58,.12), transparent 52%), linear-gradient(165deg, #f8fcfa, #fff 68%);
+  }
+  .home-page :global(#unidades) {
+    background: radial-gradient(ellipse at 8% 18%, #dfeaff, transparent 52%), radial-gradient(ellipse at 92% 80%, #fff3d8, transparent 45%), #f7f9ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-page :global(.stagger > .rv:nth-child(even)) { --home-entry-x: 12px; }
+    .home-page :global(.stagger > .rv:nth-child(odd)) { --home-entry-x: -12px; }
+    :global(html.js) .home-page :global(.rv:not(.in)) { translate: var(--home-entry-x, 0) 24px; }
+    :global(html.js) .home-page :global(.rv:focus-within) { opacity: 1; translate: none; transition-delay: 0s; }
+  }
+</style>

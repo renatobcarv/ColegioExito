@@ -165,31 +165,30 @@ const isCurrent = (href: string) => !href.includes('#') && path.endsWith(href.re
   .topbar__social a { display: inline-flex; align-items: center; gap: 6px; }
 
   .nav {
-    position: sticky; top: 0; z-index: 60; background: rgba(255, 255, 255, .92);
+    position: sticky; top: 0; z-index: 60; background: var(--navy); color: #fff;
     -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
-    transition: box-shadow .3s;
+    transition: box-shadow .3s, background-color .3s;
   }
-  .nav.is-scrolled { box-shadow: 0 10px 30px -18px rgba(11, 31, 92, .45); }
+  .nav.is-scrolled { background: var(--royal-deep); box-shadow: 0 10px 30px -18px rgba(11, 31, 92, .45); }
   .nav__in { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  /* o logo tem letras brancas: fica sobre uma placa azul */
-  .nav__logo { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 14px; background: var(--royal); flex: none; transition: transform .3s var(--ease); }
+  .nav__logo { display: inline-flex; align-items: center; flex: none; transition: transform .3s var(--ease); }
   .nav__logo:hover { transform: translateY(-1px); }
   .nav__logo img { height: 40px; width: auto; }
 
   .nav__list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 2px; }
   .nav__link {
     position: relative; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px;
-    border: 0; border-radius: 999px; background: transparent; color: var(--cream); font: inherit; font-size: 15px; font-weight: 600;
+    border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 15px; font-weight: 600;
     text-decoration: none; cursor: pointer; transition: color .2s;
   }
   /* sublinhado verde que desliza ao passar o mouse */
   .nav__link::after {
     content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; border-radius: 2px;
-    background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
+    background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
   }
-  .nav__link:hover, .nav__link[aria-expanded='true'] { color: var(--royal); }
+  .nav__link:hover, .nav__link[aria-expanded='true'] { color: var(--gold); }
   .nav__link:hover::after, .nav__link[aria-expanded='true']::after, .nav__link.is-active::after { transform: scaleX(1); }
-  .nav__link.is-active { color: var(--green); }
+  .nav__link.is-active { color: var(--gold); }
   .nav__link :global(.dd__chev) { transition: transform .25s var(--ease); }
   .dd__btn[aria-expanded='true'] :global(.dd__chev) { transform: rotate(180deg); }
 
@@ -226,7 +225,7 @@ const isCurrent = (href: string) => !href.includes('#') && path.endsWith(href.re
   @media (max-width: 1139px) {
     .nav__toggle {
       display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
-      border: 1px solid var(--line2); background: #FFFFFF; color: var(--royal); cursor: pointer;
+      border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); color: #fff; cursor: pointer;
     }
     .nav__toggle path { transition: transform .3s var(--ease), opacity .2s; transform-origin: center; }
     .nav__toggle[aria-expanded='true'] .l1 { transform: translateY(5px) rotate(45deg); }
@@ -245,6 +244,8 @@ const isCurrent = (href: string) => !href.includes('#') && path.endsWith(href.re
     .nav__list > li { border-bottom: 1px solid var(--line); }
     .nav__link { width: 100%; height: 56px; justify-content: space-between; padding: 0 6px; border-radius: 0; font-size: 17px; }
     .nav__link::after { display: none; }
+    .nav__link, .nav__link.is-active { color: var(--cream); }
+    .nav__link:hover, .nav__link[aria-expanded='true'] { color: var(--royal); }
     .dd__panel {
       position: static; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; background: transparent;
       display: none; visibility: visible; opacity: 1; transform: none;
@@ -260,7 +261,6 @@ const isCurrent = (href: string) => !href.includes('#') && path.endsWith(href.re
   @media (max-width: 559px) {
     .nav__cta { display: none; }
     .nav__in { height: 68px; }
-    .nav__logo { padding: 6px 10px; }
     .nav__logo img { height: 34px; }
     .topbar__phones > span:nth-child(2) { display: none; }
     .topbar__social span { display: none; }
