@@ -282,7 +282,7 @@
       (st === 'lock' ? '<a class="btn btn--or" target="_blank" rel="noopener" href="' + waLib(m) + '">Quero liberar este bônus<span class="btn__a">' + ic('chat') + '</span></a>' : '') + '</div></section>' + foot();
   }
 
-  var WIDE = { curriculo: 1, contatos: 1, materiais: 1, etapas: 1, regras: 1, onde: 1, mensagens: 1, antes: 1, entrevista: 1, perfil: 1, pecIntro: 1, pecFichas: 1, pecPrev: 1, rcpQuadro: 1, rcpFase: 1, rcpRec: 1, domSit: 1, curOnde: 1, curTexto: 1, curEntrev: 1 };
+  var WIDE = { coletaEstudo: 1, curriculo: 1, contatos: 1, materiais: 1, etapas: 1, regras: 1, onde: 1, mensagens: 1, antes: 1, entrevista: 1, perfil: 1, pecIntro: 1, pecFichas: 1, pecPrev: 1, rcpQuadro: 1, rcpFase: 1, rcpRec: 1, domSit: 1, curOnde: 1, curTexto: 1, curEntrev: 1 };
   function pageAula(a) {
     var m = a.mod, L = ACC(), idx = L.indexOf(a), prev = L[idx - 1], next = L[idx + 1], c = modCount(m);
     LS.set('tma-last', a.id);
@@ -557,13 +557,27 @@
     coletaEstudo: {
       html: function (a) {
         var aula = D.coletaEstudo[a.id];
-        return '<p class="lead">' + esc(aula.introducao) + '</p><div class="flow">' +
-          aula.passos.map(function (passo, i) {
-            return '<article class="card flow__s"><b>' + (i + 1) + '</b><h3>' + esc(passo[0]) + '</h3><p>' + esc(passo[1]) + '</p></article>';
-          }).join('') + '</div><article class="aph-case"><div class="aph-case__cover">' + photo(a.mod.capa) +
-          '</div><div class="aph-case__body"><p class="k">Revise a situação</p><h2>' + esc(aula.pergunta) +
-          '</h2><details><summary>Ver resposta comentada</summary><p>' + esc(aula.resposta) + '</p></details></div></article>' +
-          '<p class="note">Material de apoio à prática supervisionada. Siga o protocolo do serviço e as orientações do laboratório. <a href="https://www.who.int/publications/i/item/9789241599221" target="_blank" rel="noopener">Diretrizes da OMS sobre coleta de sangue</a>.</p>';
+        return '<div class="coleta-intro"><div class="coleta-intro__photo">' + photo(a.mod.capa) +
+          '</div><p class="lead">' + esc(aula.introducao) + '</p></div><ol class="coleta-passos">' +
+          aula.blocos.map(function (bloco, i) {
+            return '<li class="card coleta-passo"><span class="coleta-passo__numero" aria-hidden="true">' + (i + 1) +
+              '</span><div><h2>' + esc(bloco[0]) + '</h2><p>' + esc(bloco[1]) + '</p></div></li>';
+          }).join('') +
+          '</ol><fieldset class="card coleta-check"><legend>Checklist da aula</legend>' +
+          aula.checagem.map(function (item) {
+            return '<label><input type="checkbox"><span>' + esc(item) + '</span></label>';
+          }).join('') +
+          '</fieldset><section class="coleta-casos"><h2>Casos para praticar</h2>' +
+          aula.casos.map(function (caso) {
+            return '<article class="card coleta-caso"><h3>' + esc(caso[0]) + '</h3><p>' + esc(caso[1]) +
+              '</p><details><summary>Ver resposta comentada</summary><p>' + esc(caso[2]) + '</p></details></article>';
+          }).join('') +
+          '</section><p class="note">Material de apoio à prática supervisionada. Siga o protocolo do serviço e as orientações do laboratório.</p>' +
+          '<nav class="aph-references" aria-label="Fontes da aula">' +
+          aula.refs.map(function (id) {
+            var ref = COLETA_SOURCES[id];
+            return '<a href="' + esc(ref[1]) + '" target="_blank" rel="noopener">' + esc(ref[0]) + '</a>';
+          }).join('') + '</nav>';
       },
     },
     pecIntro: {
@@ -681,6 +695,13 @@
   };
 
   /* ---------- peças do APH ---------- */
+  var COLETA_SOURCES = {
+    oms: ['OMS · Boas práticas em coleta de sangue', 'https://www.who.int/publications/i/item/9789241599221'],
+    cdc: ['CDC · Precauções padrão', 'https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html'],
+    nr32: ['Ministério do Trabalho · NR-32', 'https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/norma-regulamentadora-no-32-nr-32'],
+    pep: ['Ministério da Saúde · Profilaxia pós-exposição', 'https://www.gov.br/aids/pt-br/assuntos/prevencao-combinada/pep-profilaxia-pos-exposicao-ao-hiv']
+  };
+
   var APH_SOURCES = {
     'aph-peconhentos': [['Ministério da Saúde · primeiros socorros', 'https://miniapps.saude.gov.br/animais-peconhentos/primeiros-socorros-e-prevencao/o-que-fazer']],
     'aph-rcp': [

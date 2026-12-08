@@ -93,10 +93,12 @@ var TMA_MODULOS = [
     cor: 'red',
     icone: 'droplet',
     aulas: [
-      { id: 'coleta-preparo', titulo: 'Preparo e identificação', tipo: 'coletaEstudo', min: '4 min' },
-      { id: 'coleta-biosseguranca', titulo: 'Biossegurança e descarte', tipo: 'coletaEstudo', min: '4 min' },
-      { id: 'coleta-amostra', titulo: 'Da identificação ao laboratório', tipo: 'coletaEstudo', min: '5 min' },
-      { id: 'coleta-revisao', titulo: 'Checklist da prática', tipo: 'coletaEstudo', min: '3 min' },
+      { id: 'coleta-preparo', titulo: 'Preparo e identificação do paciente', tipo: 'coletaEstudo', min: '8 min' },
+      { id: 'coleta-biosseguranca', titulo: 'Biossegurança, descarte e exposição', tipo: 'coletaEstudo', min: '9 min' },
+      { id: 'coleta-tecnica', titulo: 'Coleta venosa em prática supervisionada', tipo: 'coletaEstudo', min: '10 min' },
+      { id: 'coleta-amostra', titulo: 'Tubos, identificação e transporte', tipo: 'coletaEstudo', min: '10 min' },
+      { id: 'coleta-intercorrencias', titulo: 'Intercorrências e comunicação', tipo: 'coletaEstudo', min: '8 min' },
+      { id: 'coleta-revisao', titulo: 'Checklist e simulação final', tipo: 'coletaEstudo', min: '8 min' },
     ],
   },
   {

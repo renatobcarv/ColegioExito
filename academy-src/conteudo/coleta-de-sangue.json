@@ -1,44 +1,274 @@
 {
   "coletaEstudo": {
     "coleta-preparo": {
-      "introducao": "O trabalho começa antes da coleta. Confira a identidade, o pedido e as condições de preparo antes de organizar a bancada.",
-      "passos": [
-        ["Confira a identidade", "Peça à pessoa que informe nome completo e data de nascimento. Compare os dados com o pedido e o registro do serviço."],
-        ["Confira os exames solicitados", "Valide com a equipe o preparo, os materiais e o horário de coleta. Em caso de divergência, pare e confirme com o laboratório."],
-        ["Oriente a pessoa", "Explique o que vai acontecer e cheque se a pessoa costuma passar mal durante coletas. Em aula, pratique com supervisão."]
+      "introducao": "Uma amostra de qualidade começa com a pessoa certa, o pedido certo e as condições de coleta confirmadas. Uma divergência nessa etapa pode fazer um resultado correto chegar ao prontuário errado.",
+      "blocos": [
+        [
+          "A fase pré-analítica",
+          "É o percurso entre o pedido e a chegada da amostra em condições para análise. Identificação, preparo, coleta e transporte fazem parte desse percurso. Um erro aqui pode exigir nova coleta mesmo quando o equipamento funciona corretamente."
+        ],
+        [
+          "Confirme dois identificadores",
+          "Peça à pessoa que diga o nome completo e a data de nascimento, ou use outro identificador aceito pelo serviço. Compare a resposta com o pedido e o cadastro. Use o protocolo institucional se a pessoa estiver impossibilitada de responder."
+        ],
+        [
+          "Leia o pedido antes de organizar a bandeja",
+          "Identifique os exames solicitados, o horário, as condições de preparo e os materiais específicos. Jejum e horário dependem do exame. Quando houver dúvida sobre preparo, confirme com o laboratório antes de coletar."
+        ],
+        [
+          "Explique e acolha",
+          "Explique em linguagem simples o que será feito. Pergunte sobre desmaios em coletas, reações a adesivos ou antissépticos e outros pontos previstos no protocolo. Comunique à supervisão se a pessoa recusar ou se houver risco aumentado."
+        ],
+        [
+          "Prepare posição e apoio",
+          "Use assento próprio com apoio para o braço ou a posição indicada pelo serviço. Se houver histórico de mal-estar, informe à supervisão antes de começar para que a posição e o acompanhamento sejam definidos."
+        ]
       ],
-      "pergunta": "O nome confere, mas a data de nascimento é diferente. Você prossegue?",
-      "resposta": "Pare e confirme o cadastro com a equipe. Só prossiga depois de resolver a divergência."
+      "checagem": [
+        "Conferi dois identificadores com o pedido.",
+        "Verifiquei preparo e horário exigidos pelo laboratório.",
+        "Expliquei a coleta e confirmei se a pessoa costuma passar mal."
+      ],
+      "casos": [
+        [
+          "Datas de nascimento diferentes",
+          "O nome no pedido confere, mas a pessoa informa outra data de nascimento. Qual é o próximo passo?",
+          "Suspenda o atendimento e resolva a divergência pelo fluxo de identificação da unidade. Um nome igual não elimina o risco de trocar pacientes."
+        ],
+        [
+          "Jejum incerto",
+          "A pessoa tomou café e não sabe se o exame exigia jejum. Você cancela ou coleta?",
+          "Identifique o exame e consulte a orientação do laboratório. Registre a informação conforme o fluxo do serviço. O preparo depende do exame e da finalidade da coleta."
+        ]
+      ],
+      "refs": [
+        "oms"
+      ]
     },
     "coleta-biosseguranca": {
-      "introducao": "Prepare o ambiente para descarte imediato. Verifique os materiais antes de iniciar e siga o protocolo do serviço durante todo o atendimento.",
-      "passos": [
-        ["Organize a bancada", "Separe material íntegro e confira validade. Mantenha o coletor de perfurocortantes ao alcance e respeite o limite indicado."],
-        ["Proteja as mãos e a pele", "Higienize as mãos e use os equipamentos de proteção previstos pelo serviço. Troque as luvas entre atendimentos."],
-        ["Descarte assim que usar", "Descarte o perfurocortante no coletor apropriado. Evite reencapar, entortar ou desmontar a agulha manualmente."]
+      "introducao": "As precauções padrão valem em todos os atendimentos. Organize a bancada e o descarte antes de começar, para poder descartar o material perfurante imediatamente após o uso.",
+      "blocos": [
+        [
+          "Higiene das mãos e proteção",
+          "Higienize as mãos antes do contato e depois de remover as luvas. Use luvas descartáveis para a coleta e troque-as entre pessoas. Adote a proteção adicional indicada pelo risco de respingos e pelo protocolo."
+        ],
+        [
+          "Material íntegro e descartável",
+          "Confira a integridade das embalagens, o prazo de validade, a compatibilidade dos dispositivos e as orientações do fabricante. Separe os itens de uso único e mantenha os materiais limpos longe dos já usados."
+        ],
+        [
+          "Coletor ao alcance",
+          "Antes da coleta, confirme que o coletor de perfurocortantes está montado, estável, acessível e abaixo do limite indicado. Use o dispositivo de segurança conforme instruções do fabricante e descarte diretamente no coletor."
+        ],
+        [
+          "Agulha usada vai direto para o descarte",
+          "Evite reencapar, entortar, cortar ou desconectar manualmente agulhas usadas. Organize o atendimento para dispensar a circulação com perfurocortante na mão."
+        ],
+        [
+          "Acidente com exposição biológica",
+          "Em caso de perfuração ou corte, lave com água e sabão. Se a exposição for em mucosa, lave com água ou soro fisiológico. Comunique imediatamente e procure avaliação pelo fluxo do serviço, que definirá as medidas pós-exposição."
+        ]
       ],
-      "pergunta": "O coletor está acima da linha de enchimento. O que fazer?",
-      "resposta": "Troque ou peça a substituição do coletor antes de iniciar. Siga o protocolo da unidade para seu fechamento e descarte."
+      "checagem": [
+        "Higienizei as mãos e conferi as luvas.",
+        "O coletor está acessível e abaixo do limite.",
+        "Sei a quem avisar e onde procurar atendimento após uma exposição."
+      ],
+      "casos": [
+        [
+          "Coletor acima do limite",
+          "O coletor já ultrapassou a marca de enchimento antes da coleta. O que fazer?",
+          "Providencie a substituição antes de iniciar. Siga o fluxo da unidade para fechar e encaminhar o coletor sem pressionar o conteúdo."
+        ],
+        [
+          "Acidente ao descartar",
+          "Houve uma perfuração acidental com dispositivo usado. Vale esperar até o fim do turno?",
+          "Faça o cuidado inicial, avise a supervisão e procure avaliação imediatamente. A decisão sobre profilaxia depende da exposição e tem janela de início."
+        ]
+      ],
+      "refs": [
+        "oms",
+        "cdc",
+        "nr32",
+        "pep"
+      ]
+    },
+    "coleta-tecnica": {
+      "introducao": "Use esta sequência para acompanhar a demonstração e treinar em simulador com a professora. A coleta em pessoas deve seguir a orientação da supervisão, a habilitação profissional e o protocolo da unidade.",
+      "blocos": [
+        [
+          "Observe a seleção do local",
+          "Na demonstração, peça à supervisão para explicar a escolha da veia, o posicionamento do braço e os locais a evitar. Avise sobre feridas, hematomas, acessos venosos, fístulas ou outras condições antes de escolher o ponto."
+        ],
+        [
+          "Observe o preparo da pele",
+          "Use o antisséptico e o tempo definidos pelo protocolo. Aguarde a secagem e evite tocar a área preparada. Se houver toque, peça orientação para repetir o preparo. Hemoculturas seguem um protocolo próprio."
+        ],
+        [
+          "Entenda o papel do garrote",
+          "O garrote ajuda na visualização das veias. Evite prolongar a aplicação e pedir que a pessoa bombeie repetidamente a mão. A estase prolongada pode alterar a concentração de componentes da amostra."
+        ],
+        [
+          "Observe a coleta e a finalização",
+          "Durante a demonstração, acompanhe como a professora estabiliza o braço e o dispositivo, confirma a sequência de tubos e solta o garrote antes da retirada. Observe também a ativação do dispositivo de segurança e o descarte imediato."
+        ],
+        [
+          "Cuide do local e confira o atendimento",
+          "Após a retirada, aplique pressão direta conforme o protocolo e confira o sangramento antes de liberar a pessoa. Revise com a supervisão quando é necessário aguardar mais tempo e como orientar a pessoa sobre o curativo."
+        ]
+      ],
+      "checagem": [
+        "Consigo explicar por que a pele precisa secar.",
+        "Sei em que momento a professora solta o garrote.",
+        "Sei como confirmar a condição da pessoa antes de encerrar."
+      ],
+      "casos": [
+        [
+          "Toque após a antissepsia",
+          "Durante a simulação você encostou no ponto já preparado. O que dizer à professora?",
+          "Avise antes de prosseguir. Repita a antissepsia conforme o protocolo para restabelecer o preparo da pele."
+        ],
+        [
+          "Tentativa sem fluxo",
+          "Na prática supervisionada, o sangue não flui. O que fazer?",
+          "Pare e chame a supervisão para avaliar o dispositivo e a pessoa. Ela decide se a tentativa deve ser encerrada e se há indicação de nova coleta conforme o limite do serviço."
+        ]
+      ],
+      "refs": [
+        "oms"
+      ]
     },
     "coleta-amostra": {
-      "introducao": "A qualidade da amostra depende do tubo correto, da identificação junto à pessoa atendida e do encaminhamento previsto para o exame.",
-      "passos": [
-        ["Use o tubo do protocolo", "Confirme o aditivo e o volume exigidos pelo laboratório. Cores de tampa podem variar conforme a linha de tubos."],
-        ["Identifique junto à pessoa", "Confira a etiqueta e registre os dados exigidos pelo serviço. Resolva qualquer divergência antes do envio."],
-        ["Prepare o transporte", "Confirme embalagem, temperatura e prazo de entrega. Siga as orientações do laboratório sobre acondicionamento e manuseio."]
+      "introducao": "Da escolha do tubo à entrega, cada decisão precisa preservar a identidade e as condições da amostra. Use o manual do laboratório como referência para aditivo, volume, sequência e transporte.",
+      "blocos": [
+        [
+          "Aditivo, finalidade e volume",
+          "Confirme o tipo de amostra e o aditivo exigidos. O EDTA é usado, por exemplo, no hemograma. O citrato é usado em exames de coagulação que dependem da proporção correta entre sangue e aditivo. Respeite a marca de enchimento quando indicada."
+        ],
+        [
+          "Sequência e mistura",
+          "Confirme a sequência de tubos estabelecida pelo laboratório. Ela ajuda a evitar que aditivos passem de um tubo para outro. Misture por inversões suaves, na quantidade orientada pelo fabricante para aquele tubo."
+        ],
+        [
+          "Identificação à beira do atendimento",
+          "Compare as etiquetas com o paciente e o pedido enquanto a pessoa ainda está presente. Registre data, hora e outros campos conforme o serviço. Se um dado não bater, trate a divergência antes do envio."
+        ],
+        [
+          "Reconheça amostras que precisam de avaliação",
+          "Volume insuficiente, coágulo onde deveria haver anticoagulante, tubo inadequado, identificação divergente e sinais de hemólise podem comprometer exames. Hemólise é a ruptura das hemácias. O laboratório decide a aceitação de acordo com o teste e seus critérios."
+        ],
+        [
+          "Confirme a entrega",
+          "Cheque embalagem, prazo, temperatura, posição dos tubos e proteção da luz quando indicada. Registre o envio no fluxo do serviço. As condições dependem do exame."
+        ]
       ],
-      "pergunta": "O tubo ficou sem etiqueta e a pessoa já saiu. Você rotula de memória?",
-      "resposta": "Separe a amostra e relate a ocorrência. Siga os critérios do laboratório para identificação e eventual nova coleta."
+      "checagem": [
+        "Conferi aditivo, volume e sequência com o manual do laboratório.",
+        "Identifiquei a amostra junto à pessoa.",
+        "Confirmei prazo, acondicionamento e destino."
+      ],
+      "casos": [
+        [
+          "Tubo de citrato abaixo da marca",
+          "O tubo para coagulação foi preenchido abaixo da marca indicada. O que fazer?",
+          "Comunique a ocorrência ao laboratório e siga o critério de aceitação. O volume inadequado pode alterar a proporção com o aditivo e comprometer o resultado."
+        ],
+        [
+          "Etiqueta ficou para depois",
+          "A pessoa saiu da sala e o tubo está sem identificação. Você reconhece de quem era. Como agir?",
+          "Separe o tubo e registre a ocorrência. Siga o fluxo institucional para amostras sem identificação e eventual recoleta. Evite rotular de memória."
+        ]
+      ],
+      "refs": [
+        "oms"
+      ]
+    },
+    "coleta-intercorrencias": {
+      "introducao": "Durante a coleta, a prioridade é a pessoa. Reconheça quando interromper, comunique com clareza e registre o ocorrido conforme o serviço.",
+      "blocos": [
+        [
+          "Tontura, palidez ou suor frio",
+          "Interrompa a coleta, solicite ajuda e proteja a pessoa contra quedas. A supervisão avalia o posicionamento, o nível de resposta e os próximos passos. A pessoa deve permanecer acompanhada."
+        ],
+        [
+          "Dor inesperada, formigamento ou inchaço",
+          "Interrompa o procedimento e comunique imediatamente à supervisão. Observe o local e a reação da pessoa conforme o protocolo."
+        ],
+        [
+          "Sangramento que persiste",
+          "Mantenha pressão direta no local e chame a supervisão. Confira se a pessoa está bem e se o sangramento cessou antes de encerrar. Informe se houver fatores conhecidos que aumentem o risco de sangramento."
+        ],
+        [
+          "Registre fatos observáveis",
+          "Anote horário, sinais relatados ou observados, medidas tomadas, resposta da pessoa e profissional avisado. Em caso de exposição do trabalhador, use o fluxo específico de acidente biológico."
+        ]
+      ],
+      "checagem": [
+        "Sei interromper a atividade e pedir ajuda.",
+        "Consigo descrever o que observei sem supor um diagnóstico.",
+        "Sei onde registrar a ocorrência e quem deve recebê-la."
+      ],
+      "casos": [
+        [
+          "A pessoa diz que vai desmaiar",
+          "Durante a coleta, a pessoa fica pálida e relata tontura. Você tenta terminar o último tubo?",
+          "Interrompa a coleta, proteja contra queda e chame a supervisão. A equipe avalia a pessoa antes de decidir como retomar o atendimento."
+        ],
+        [
+          "Relato útil para a supervisão",
+          "Como comunicar uma intercorrência quando chega ajuda?",
+          "Descreva o que aconteceu, quando começou, como a pessoa está e o que já foi feito. Informe se houve sangramento, queda ou exposição."
+        ]
+      ],
+      "refs": [
+        "oms",
+        "nr32"
+      ]
     },
     "coleta-revisao": {
-      "introducao": "Use este checklist na simulação. A professora pode pedir que você explique o motivo de cada conferência antes de avançar.",
-      "passos": [
-        ["Antes do atendimento", "Confira dois identificadores, o pedido e o preparo. Separe materiais e verifique o coletor de perfurocortantes."],
-        ["Após a coleta", "Confira a identificação da amostra junto à pessoa. Descarte o material, higienize as mãos e siga o protocolo de envio."],
-        ["Em caso de intercorrência", "Interrompa a atividade se houver mal-estar ou acidente com material biológico. Acione a supervisão e siga o protocolo institucional."]
+      "introducao": "Treine a coleta inteira em simulador. Ao terminar, explique à professora o motivo de cada conferência e repita os pontos em que precisou de ajuda.",
+      "blocos": [
+        [
+          "Estação 1 · Prepare o atendimento",
+          "Use um pedido fictício e confirme os dois identificadores. Explique o preparo do paciente e mostre como você encontrou o tubo, o aditivo e o volume no manual do laboratório."
+        ],
+        [
+          "Estação 2 · Demonstre o fluxo seguro",
+          "Organize bancada, higiene das mãos, proteção e coletor. Na simulação, mostre preparo da pele, sequência orientada pela professora, finalização do atendimento e descarte."
+        ],
+        [
+          "Estação 3 · Entregue a amostra",
+          "Rotule com a pessoa simulada ainda presente e confira o pedido. Justifique o acondicionamento e informe quando a amostra pode precisar de avaliação ou recoleta."
+        ],
+        [
+          "Peça devolutiva em três pontos",
+          "Pergunte à supervisão qual conferência você fez bem, onde houve risco e o que deve repetir. Treine novamente o trecho até conseguir executar e explicar a decisão."
+        ]
       ],
-      "pergunta": "Na simulação, uma amostra precisa chegar em temperatura controlada. Como verificar?",
-      "resposta": "Consulte a orientação do laboratório para aquele exame. Confirme a embalagem, a faixa de temperatura e o prazo de transporte antes do envio."
+      "checagem": [
+        "Identificação e preparo conferidos.",
+        "Bancada, proteção e descarte preparados.",
+        "Simulação realizada com orientação da professora.",
+        "Amostra identificada e encaminhamento conferido.",
+        "Registrei o que preciso treinar novamente."
+      ],
+      "casos": [
+        [
+          "Peça para alguém errar de propósito",
+          "O colega entrega um pedido com sobrenome diferente e um tubo inadequado. Qual é a ordem de resolução?",
+          "Resolva a identidade antes de qualquer coleta. Depois confirme o tubo e as condições do exame com o laboratório."
+        ],
+        [
+          "Checklist completo, mas apareceu uma dúvida",
+          "Você marcou todos os itens, porém não sabe como transportar um exame específico. O que fazer?",
+          "Pare antes de enviar. Consulte a instrução do laboratório para o exame e confirme prazo, condição térmica e acondicionamento."
+        ]
+      ],
+      "refs": [
+        "oms",
+        "cdc",
+        "nr32"
+      ]
     }
   }
 }
