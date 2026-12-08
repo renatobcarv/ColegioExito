@@ -554,6 +554,18 @@
       },
     },
     /* ----- APH · Bônus 1: animais peçonhentos ----- */
+    coletaEstudo: {
+      html: function (a) {
+        var aula = D.coletaEstudo[a.id];
+        return '<p class="lead">' + esc(aula.introducao) + '</p><div class="flow">' +
+          aula.passos.map(function (passo, i) {
+            return '<article class="card flow__s"><b>' + (i + 1) + '</b><h3>' + esc(passo[0]) + '</h3><p>' + esc(passo[1]) + '</p></article>';
+          }).join('') + '</div><article class="aph-case"><div class="aph-case__cover">' + photo(a.mod.capa) +
+          '</div><div class="aph-case__body"><p class="k">Revise a situação</p><h2>' + esc(aula.pergunta) +
+          '</h2><details><summary>Ver resposta comentada</summary><p>' + esc(aula.resposta) + '</p></details></div></article>' +
+          '<p class="note">Material de apoio à prática supervisionada. Siga o protocolo do serviço e as orientações do laboratório. <a href="https://www.who.int/publications/i/item/9789241599221" target="_blank" rel="noopener">Diretrizes da OMS sobre coleta de sangue</a>.</p>';
+      },
+    },
     pecIntro: {
       html: function () {
         return '<div class="stats">' + D.pecDados.map(function (x) { return '<article class="card stat"><b class="disp">' + esc(x.n) + '</b><p>' + esc(x.t) + '</p><small>Fonte: ' + esc(x.f) + '</small></article>'; }).join('') + '</div>' +
@@ -817,7 +829,11 @@
     var old = $('#login'); if (old) old.remove();
     var w = document.createElement('main'); w.id = 'login'; w.className = 'login';
     var ready = !!(SB.url && SB.key);
-    w.innerHTML = '<div class="login__layout"><div class="login__visual">' + photo('tec/enfermagem/hero-turma.webp', true) + '</div><form class="login__c" novalidate><img class="login__lg" src="/img/parceiros/tec-mais.webp" width="720" height="203" alt="TEC Mais Cursos Técnicos"><span class="login__k">Academy · Portal do Aluno</span><h1>Bem-vindo(a) <i>de volta.</i></h1><p>Entre com o e-mail e a senha que você recebeu da TEC Mais.</p>' +
+    var requested = parse();
+    var bonus = requested.mod && requested.mod.id === 'coleta-de-sangue';
+    var intro = bonus ? '<h1>Coleta de Sangue</h1><p>Entre com seu e-mail de aluno e a senha individual fornecida pela TEC Mais.</p>'
+      : '<h1>Bem-vindo(a) <i>de volta.</i></h1><p>Entre com o e-mail e a senha que você recebeu da TEC Mais.</p>';
+    w.innerHTML = '<div class="login__layout"><div class="login__visual">' + photo('tec/enfermagem/hero-turma.webp', true) + '</div><form class="login__c" novalidate><img class="login__lg" src="/img/parceiros/tec-mais.webp" width="720" height="203" alt="TEC Mais Cursos Técnicos"><span class="login__k">Academy · Portal do Aluno</span>' + intro +
       '<label for="le">E-mail</label><input id="le" type="email" autocomplete="email" inputmode="email" required value="' + esc(LS.get('tma-email', '')) + '">' +
       '<label for="lp">Senha</label><div class="login__f"><input id="lp" type="password" autocomplete="current-password" required><button class="login__eye" type="button" id="ley" aria-label="Mostrar senha">' + ic('eye') + '</button></div>' +
       '<button class="login__b" type="submit" id="lgo"' + (ready ? '' : ' disabled') + '>Entrar no portal' + ic('right') + '</button><div class="login__e" id="lerr" role="alert">' + esc(msg || (ready ? '' : 'O portal ainda não foi configurado. Fale com a TEC Mais.')) + '</div>' +

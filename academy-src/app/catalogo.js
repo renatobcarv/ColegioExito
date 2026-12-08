@@ -17,7 +17,7 @@ var TMA_PRODUTOS = [
     id: 'injetaveis',
     capa: 'cursos/injetaveis-pratica-2.webp',
     titulo: 'Administração de Medicamentos Injetáveis',
-    resumo: 'Os bônus do curso: guia de cálculo, guia visual da prática e guia de oportunidades.',
+    resumo: 'Os bônus do curso: guia de cálculo, guia visual da prática, guia de oportunidades e coleta de sangue.',
     cor: 'orange',
   },
   {
@@ -82,6 +82,21 @@ var TMA_MODULOS = [
       { id: 'entrevista', titulo: 'A entrevista', h: ['A entrevista se ganha', 'antes de começar.'], kk: '08 · Quando chamarem para conversar', tipo: 'entrevista', min: '6 min' },
       { id: 'perfil', titulo: 'Perfil e golpes', h: ['Antes de responder,', 'eles olham seu perfil.'], kk: '09 · Seu perfil · 10 · Cuidado com golpes', tipo: 'perfil', min: '4 min' },
       { id: 'proximo', titulo: 'Próximo passo', h: ['O curso abriu uma porta.', 'A formação faz você atravessar.'], kk: '11 · Próximo passo', tipo: 'proximo', min: '2 min' },
+    ],
+  },
+  {
+    id: 'coleta-de-sangue',
+    capa: 'cursos/injetaveis-materiais.webp',
+    produto: 'injetaveis',
+    titulo: 'Coleta de Sangue',
+    resumo: 'Preparo, identificação da amostra, biossegurança e revisão para a prática supervisionada.',
+    cor: 'red',
+    icone: 'droplet',
+    aulas: [
+      { id: 'coleta-preparo', titulo: 'Preparo e identificação', tipo: 'coletaEstudo', min: '4 min' },
+      { id: 'coleta-biosseguranca', titulo: 'Biossegurança e descarte', tipo: 'coletaEstudo', min: '4 min' },
+      { id: 'coleta-amostra', titulo: 'Da identificação ao laboratório', tipo: 'coletaEstudo', min: '5 min' },
+      { id: 'coleta-revisao', titulo: 'Checklist da prática', tipo: 'coletaEstudo', min: '3 min' },
     ],
   },
   {

@@ -95,13 +95,13 @@ Cada aluno entra com **e-mail e senha próprios** e só abre os bônus liberados
 
 | Curso | Bônus (módulos) |
 | --- | --- |
-| Administração de Medicamentos Injetáveis | `calculo`, `visual`, `carreira` |
+| Administração de Medicamentos Injetáveis | `calculo`, `visual`, `carreira`, `coleta-de-sangue` |
 | APH · Atendimento Pré-Hospitalar | `aph-peconhentos`, `aph-rcp`, `aph-domesticas`, `aph-curriculo` |
 
 ### Configurar uma vez
 1. **Supabase → SQL Editor:** rode `supabase/migrations/0003_academy.sql`. Ele cria as chaves de cada módulo e as regras de acesso.
 2. **Vercel → Settings → Environment Variables:** precisa existir `SUPABASE_SECRET_KEY` (chave nova, começa com `sb_secret_`, em Supabase → Project Settings → API Keys) ou `SUPABASE_SERVICE_ROLE_KEY` (chave antiga). Ela fica só no build, nunca vai para o navegador. A antiga `ACADEMY_PASSWORD` pode ser apagada.
-3. Faça um **Redeploy**. No log do build deve aparecer `Portal do Aluno: 7 módulos cifrados`.
+3. Faça um **Redeploy**. No log do build deve aparecer `Portal do Aluno: 8 módulos cifrados`.
 
 ### Liberar um aluno
 1. **Supabase → Authentication → Users → Add user:** e-mail e senha do aluno, com "Auto Confirm User" marcado.
@@ -110,6 +110,13 @@ Cada aluno entra com **e-mail e senha próprios** e só abre os bônus liberados
 3. Para bloquear de novo, apague a linha. Exemplos prontos em SQL estão no fim do arquivo da migração.
 
 O aluno troca a própria senha no portal ("Trocar senha"). Se esquecer, a secretaria define uma nova no Supabase.
+
+### Coleta de Sangue com login individual
+
+A migração `0006_academy_coleta_de_sangue.sql` cria a chave do bônus para o build. Ela não concede acesso a alunos.
+Depois de cadastrar o usuário em **Authentication → Users**, adicione o e-mail dele em `academy_acessos` com `modulo = coleta-de-sangue`.
+Compartilhe [o link do bônus](https://colegioexito.com.br/tec-mais/academy/#/modulo/coleta-de-sangue) com cada aluno.
+O link leva ao login e abre o bônus após autenticação se houver acesso liberado.
 
 ### Login coletivo da turma (ex.: APH)
 Um único e-mail e senha para todos os alunos do mesmo curso, com os bônus liberados de uma vez:

@@ -1,0 +1,44 @@
+{
+  "coletaEstudo": {
+    "coleta-preparo": {
+      "introducao": "O trabalho começa antes da coleta. Confira a identidade, o pedido e as condições de preparo antes de organizar a bancada.",
+      "passos": [
+        ["Confira a identidade", "Peça à pessoa que informe nome completo e data de nascimento. Compare os dados com o pedido e o registro do serviço."],
+        ["Confira os exames solicitados", "Valide com a equipe o preparo, os materiais e o horário de coleta. Em caso de divergência, pare e confirme com o laboratório."],
+        ["Oriente a pessoa", "Explique o que vai acontecer e cheque se a pessoa costuma passar mal durante coletas. Em aula, pratique com supervisão."]
+      ],
+      "pergunta": "O nome confere, mas a data de nascimento é diferente. Você prossegue?",
+      "resposta": "Pare e confirme o cadastro com a equipe. Só prossiga depois de resolver a divergência."
+    },
+    "coleta-biosseguranca": {
+      "introducao": "Prepare o ambiente para descarte imediato. Verifique os materiais antes de iniciar e siga o protocolo do serviço durante todo o atendimento.",
+      "passos": [
+        ["Organize a bancada", "Separe material íntegro e confira validade. Mantenha o coletor de perfurocortantes ao alcance e respeite o limite indicado."],
+        ["Proteja as mãos e a pele", "Higienize as mãos e use os equipamentos de proteção previstos pelo serviço. Troque as luvas entre atendimentos."],
+        ["Descarte assim que usar", "Descarte o perfurocortante no coletor apropriado. Evite reencapar, entortar ou desmontar a agulha manualmente."]
+      ],
+      "pergunta": "O coletor está acima da linha de enchimento. O que fazer?",
+      "resposta": "Troque ou peça a substituição do coletor antes de iniciar. Siga o protocolo da unidade para seu fechamento e descarte."
+    },
+    "coleta-amostra": {
+      "introducao": "A qualidade da amostra depende do tubo correto, da identificação junto à pessoa atendida e do encaminhamento previsto para o exame.",
+      "passos": [
+        ["Use o tubo do protocolo", "Confirme o aditivo e o volume exigidos pelo laboratório. Cores de tampa podem variar conforme a linha de tubos."],
+        ["Identifique junto à pessoa", "Confira a etiqueta e registre os dados exigidos pelo serviço. Resolva qualquer divergência antes do envio."],
+        ["Prepare o transporte", "Confirme embalagem, temperatura e prazo de entrega. Siga as orientações do laboratório sobre acondicionamento e manuseio."]
+      ],
+      "pergunta": "O tubo ficou sem etiqueta e a pessoa já saiu. Você rotula de memória?",
+      "resposta": "Separe a amostra e relate a ocorrência. Siga os critérios do laboratório para identificação e eventual nova coleta."
+    },
+    "coleta-revisao": {
+      "introducao": "Use este checklist na simulação. A professora pode pedir que você explique o motivo de cada conferência antes de avançar.",
+      "passos": [
+        ["Antes do atendimento", "Confira dois identificadores, o pedido e o preparo. Separe materiais e verifique o coletor de perfurocortantes."],
+        ["Após a coleta", "Confira a identificação da amostra junto à pessoa. Descarte o material, higienize as mãos e siga o protocolo de envio."],
+        ["Em caso de intercorrência", "Interrompa a atividade se houver mal-estar ou acidente com material biológico. Acione a supervisão e siga o protocolo institucional."]
+      ],
+      "pergunta": "Na simulação, uma amostra precisa chegar em temperatura controlada. Como verificar?",
+      "resposta": "Consulte a orientação do laboratório para aquele exame. Confirme a embalagem, a faixa de temperatura e o prazo de transporte antes do envio."
+    }
+  }
+}
