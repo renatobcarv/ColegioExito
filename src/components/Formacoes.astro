@@ -1,6 +1,7 @@
 ---
 import { formacoes } from '../data/site';
 import Icon from './Icon.astro';
+import Photo from './Photo.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -27,6 +28,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               class={`fcard rv fcard--${f.slug}`}
               style={`--p:${t.primary};--pd:${t.primaryDark};--pdeep:${t.primaryDeep};--a:${t.accent};--ab:${t.accentBtn}`}
             >
+              <div class="fcard__cover">
+                {f.slug === 'unopar'
+                  ? <Photo src="/img/programas/faculdade.webp" alt="Universitários estudando juntos" label={f.name} illustrative />
+                  : <Photo src="/img/tec/enfermagem/hero-turma.webp" alt="Turma de Técnico em Enfermagem da TEC Mais na cerimônia de jaleco" label={f.name} />}
+              </div>
               <div class="fcard__top">
                 <span class={`fcard__logo fcard__logo--${f.slug}`}>
                   <img src={`${base}${f.logo.src}`} alt={f.logo.alt} width={f.logo.w} height={f.logo.h} loading="lazy" decoding="async" />
@@ -76,6 +82,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .fcard:hover { transform: translateY(-6px); box-shadow: 0 44px 80px -40px rgba(0, 0, 0, .65); color: #FFFFFF; }
   .fcard:hover::after { transform: scale(1.35); }
 
+  .fcard__cover { position: relative; z-index: 1; margin-bottom: 10px; overflow: hidden; border-radius: 16px; }
+  .fcard__cover :global(.ph) { aspect-ratio: 2 / 1; }
   .fcard__top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
   .fcard__logo {
     display: inline-flex; align-items: center; justify-content: center; height: 86px; padding: 10px 16px;

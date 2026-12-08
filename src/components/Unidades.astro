@@ -17,7 +17,7 @@ const tourOf = (id: string) => tours.find((t) => t.unitId === id);
       </div>
       <p class="lead unid__lead">
         <span class="unid__360" aria-hidden="true">360°</span>
-        <span>Entre em cada unidade agora, ande pelos corredores e conheça as salas pelo celular, antes mesmo de ir até lá.</span>
+        <span>Abra o tour virtual de cada unidade para conhecer as salas e os espaços da escola.</span>
       </p>
     </div>
 
@@ -25,16 +25,17 @@ const tourOf = (id: string) => tours.find((t) => t.unitId === id);
       {
         units.map((u) => {
           const t = tourOf(u.id);
+          const cover = u.photo || t?.cover;
           return (
             <article class="card rv" id={u.id}>
               {t ? (
                 <div class="tour__frame">
-                  <button type="button" class="tour__play" data-tour={t.url} aria-label={`Entrar no tour 360° da ${u.tag}, ${u.city}`}>
-                    {u.photo && <img src={u.photo.startsWith('/') ? `${base}${u.photo}` : u.photo} alt="" loading="lazy" decoding="async" />}
+                  <a class="tour__play" href={t.url} target="_blank" rel="noopener" aria-label={`Abrir tour 360° da ${u.tag}, ${u.city}, em nova aba`}>
+                    {cover && <img src={cover.startsWith('/') ? `${base}${cover}` : cover} alt="" loading="lazy" decoding="async" />}
                     <span class="tour__shade" aria-hidden="true"></span>
                     <span class="tour__badge" aria-hidden="true">360°</span>
-                    <span class="tour__cta" aria-hidden="true"><Icon name="play" size={18} />Entrar no tour</span>
-                  </button>
+                    <span class="tour__cta" aria-hidden="true"><Icon name="play" size={18} />Abrir tour 360° <Icon name="external" size={14} /></span>
+                  </a>
                 </div>
               ) : (
                 <Photo src={u.photo} label={`Foto · fachada ${u.tag}`} alt={`Fachada do Colégio Êxito ${u.tag}, ${u.city}`} ratio="16 / 10" illustrative={u.photoIllustrative} />
@@ -54,7 +55,6 @@ const tourOf = (id: string) => tours.find((t) => t.unitId === id);
                     </a>
                   )}
                   <a href={u.mapsUrl} target="_blank" rel="noopener" class="ghost ghost--sm">Como chegar</a>
-                  {t && <a href={t.url} target="_blank" rel="noopener" class="ghost ghost--sm">360° em tela cheia <Icon name="external" size={14} /></a>}
                 </div>
               </div>
             </article>
@@ -64,21 +64,6 @@ const tourOf = (id: string) => tours.find((t) => t.unitId === id);
     </div>
   </div>
 </section>
-
-<script>
-  // Tour 360°: o dd360 só carrega no clique
-  document.querySelectorAll<HTMLButtonElement>('.tour__play').forEach((b) =>
-    b.addEventListener('click', () => {
-      const f = document.createElement('iframe');
-      f.src = b.dataset.tour ?? '';
-      f.title = b.getAttribute('aria-label') ?? 'Tour virtual 360°';
-      f.allow = 'fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking';
-      f.allowFullscreen = true;
-      f.className = 'tour__iframe';
-      b.replaceWith(f);
-    }),
-  );
-</script>
 
 <style>
   .unid { padding: clamp(60px, 8vw, 110px) 0; }
@@ -113,7 +98,6 @@ const tourOf = (id: string) => tours.find((t) => t.unitId === id);
   @keyframes tourPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .45); } 70%, 100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); } }
   .tour__cta { position: absolute; left: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 999px; background: var(--red); color: #FFFFFF; font-weight: 800; font-size: 15px; transition: transform .3s var(--ease); }
   .tour__play:hover .tour__cta { transform: translateY(-2px); }
-  .tour__frame :global(.tour__iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
   @media (max-width: 899px) { .unid__head { grid-template-columns: 1fr; } }
   @media (max-width: 559px) {

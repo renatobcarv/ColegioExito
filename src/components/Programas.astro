@@ -1,6 +1,14 @@
 ---
 import { programas, school, waLink } from '../data/site';
 import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+
+const covers: Record<string, string> = {
+  bilingue: 'Crianças praticando uma conversa com a professora',
+  mindset: 'Adolescentes organizando um plano de estudos',
+  socioemocional: 'Crianças e educadora conversando em roda',
+  metodologias: 'Professora orientando um aluno durante uma atividade',
+};
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -17,6 +25,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       {
         programas.map((p, i) => (
           <li class={`pc rv${i === 0 ? ' pc--hl' : ''}`} id={p.id}>
+            {covers[p.id] && (
+              <div class="pc__cover">
+                <Photo src={`/img/programas/${p.id}.webp`} alt={covers[p.id]} label={p.title} illustrative />
+              </div>
+            )}
             <div class="pc__top">
               <span class="mono pc__tag">{p.tag}</span>
               {p.logo && <span class="pc__logo"><img src={`${base}${p.logo.src}`} alt={p.logo.alt} width={p.logo.w} height={p.logo.h} loading="lazy" /></span>}
@@ -86,6 +99,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .pc { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 30px; border-radius: 26px; background: #FFFFFF; border: 1px solid var(--line); border-top: 5px solid var(--c); overflow: hidden; }
   .pc:hover { transform: translateY(-5px); box-shadow: 0 34px 70px -46px rgba(11, 31, 92, .55); border-color: var(--c); }
   .pc--hl { background: linear-gradient(160deg, var(--royal), var(--royal-deep)); color: #FFFFFF; border-color: transparent; border-top-color: var(--red); }
+  .pc__cover { margin-bottom: 4px; border-radius: 16px; overflow: hidden; }
+  .pc__cover :global(.ph) { aspect-ratio: 2 / 1; }
   .pc__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; }
   .pc__tag { padding: 5px 10px; border-radius: 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: var(--c-soft); color: var(--c-ink); }
   .pc--hl .pc__tag { background: rgba(255, 255, 255, .14); color: var(--gold); }
