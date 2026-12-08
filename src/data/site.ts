@@ -811,10 +811,10 @@ export const photos: {
   segments: Record<string, SitePhoto>;
   units: Record<string, SitePhoto>;
 } = {
-  hero: { src: '/img/fotos/fundamental-i.webp', alt: 'Professora do Colégio Êxito acompanhando de perto uma aluna do Fundamental I', illustrative: true },
+  hero: { src: '/img/fotos/aula-exito.webp', alt: 'Professora orientando uma aluna do Fundamental I em uma sala de aula', illustrative: true },
   segments: {
     'Educação Infantil': { src: '/img/fotos/educacao-infantil.webp', alt: 'Crianças da Educação Infantil pintando com a professora', illustrative: true },
-    'Fundamental I': { src: '/img/fotos/fundamental-i.webp', alt: 'Turma do Fundamental I em aula', illustrative: true },
+    'Fundamental I': { src: '/img/fotos/aula-exito.webp', alt: 'Turma do Fundamental I em aula', illustrative: true },
     'Fundamental II': { src: '/img/fotos/fundamental-ii-9ano.webp', alt: 'Aula de matemática do 9º ano', illustrative: true },
     'Ensino Médio': { src: '/img/fotos/refeitorio.webp', alt: 'Alunos do Colégio Êxito no refeitório' },
   },
